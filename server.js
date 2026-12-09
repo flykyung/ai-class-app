@@ -211,7 +211,7 @@ function studentAct(room, st, m) {
     case 'tags': {
       const a = r >= 0 && b.answers[r][st.sid];
       if (!a || b.status !== 'revealed') return;
-      a.tags = [...new Set((m.tags || []).map(Number).filter(i => i >= 0 && i < C.tags.length))];
+      a.tags = (m.tags || []).map(Number).filter(i => i >= 0 && i < C.tags.length).slice(0, 1);
       break;
     }
     case 'comment': {

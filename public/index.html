@@ -316,9 +316,8 @@
       send({ t: 'bet', choice: c, chips: n });
     },
     tag: function (v) {
-      var cur = S.bet.mine.tags.slice(), i = +v, k = cur.indexOf(i);
-      if (k >= 0) cur.splice(k, 1); else cur.push(i);
-      send({ t: 'tags', tags: cur });
+      var i = +v;
+      send({ t: 'tags', tags: S.bet.mine.tags.indexOf(i) >= 0 ? [] : [i] });
     },
     comment: function () { send({ t: 'comment', text: drafts.comment != null ? drafts.comment : (S.bet.myComment || '') }); },
     heart: function (v) { send({ t: 'heart', id: v }); },
