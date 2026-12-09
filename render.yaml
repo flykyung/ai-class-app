@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: ai-class-app
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: TEACHER_PIN
+        sync: false
