@@ -102,9 +102,6 @@
   }
 
   // --- 칩 베팅 ---
-  function chatHead(b) {
-    return '<div class="chat-q"><span>' + esc(b.ask || '') + '</span></div><div class="chat-who"><i>AI</i>AI 답변</div>';
-  }
   function bet() {
     var b = S.bet;
     if (b.round < 0) return '<div class="panel"><h2 class="title">AI 거짓말 탐정</h2><p class="muted">틀린 문장 1개를 찾아 칩을 검. 곧 시작함.</p></div>';
@@ -112,8 +109,9 @@
     var ck = 'c' + b.round, nk = 'n' + b.round;
     var choice = drafts[ck] != null ? drafts[ck] : (b.mine ? b.mine.choice : null);
     var chips = drafts[nk] != null ? drafts[nk] : (b.mine ? b.mine.chips : null);
+    if (b.status === 'story') return '<div class="label">라운드 ' + (b.round + 1) + ' / ' + b.total + '</div><div class="panel stack"><h2 class="title">선생님 화면을 봄</h2><p class="muted">이야기를 다 들으면 선택 화면이 열림.</p></div>';
     if (b.status === 'open') {
-      h += '<p class="muted">틀린 문장 1개를 고르고, 칩을 1~3개 검.</p>' + chatHead(b) + '<div class="stack bubble-ai">';
+      h += '<p class="muted">틀린 문장 1개를 고르고, 칩을 1~3개 검.</p><div class="stack">';
       b.statements.forEach(function (t, i) {
         h += '<button class="opt' + (choice === i ? ' sel' : '') + '" data-a="choose" data-v="' + i + '"><b>' + CIRC[i] + '</b><span>' + esc(t) + '</span></button>';
       });
@@ -124,7 +122,7 @@
       return h;
     }
     // 정답 공개 후
-    h += chatHead(b) + '<div class="stack bubble-ai">';
+    h += '<div class="stack">';
     b.statements.forEach(function (t, i) {
       var cls = 'opt' + (i === b.answer ? ' right' : '') + (b.mine && b.mine.choice === i ? ' mine-mark' : '');
       h += '<div class="' + cls + '"><b>' + CIRC[i] + '</b><span>' + esc(t) + '</span></div>';

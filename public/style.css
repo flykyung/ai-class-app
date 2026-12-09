@@ -120,12 +120,3 @@ body.teacher{overflow-x:hidden}
 .rank .no{font-weight:800;color:var(--acc);width:1.6em}
 .rank .h{margin-left:auto;font-weight:700}
 @media (max-width:900px){.t-shell{grid-template-columns:1fr}.t-side{position:static;height:auto;display:flex;gap:4px;overflow:auto}.t-side h3{display:none}.step{white-space:nowrap}.gallery{grid-template-columns:1fr 1fr}}
-
-/* 가상의 AI 채팅 화면 (특정 서비스 로고 없음) */
-.chat-q{display:flex;justify-content:flex-end;margin:14px 0 10px}
-.chat-q span{background:#e6ebe8;border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:85%}
-.chat-who{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);margin-bottom:8px}
-.chat-who i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700}
-.bubble-ai{border-left:3px solid var(--line);padding-left:10px}
-.big-chat .chat-q span{font-size:1.2rem}
-.big-chat .chat-who{font-size:1rem}

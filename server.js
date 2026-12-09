@@ -58,7 +58,7 @@ function betView(room, st) {
   const b = room.bet, r = b.round;
   if (r < 0) return { round: -1, total: C.rounds.length };
   const R = C.rounds[r];
-  const v = { round: r, total: C.rounds.length, status: b.status, title: R.title, ask: R.ask, statements: R.statements, commentRound: r === C.commentRound };
+  const v = { round: r, total: C.rounds.length, status: b.status, title: R.title, statements: b.status === 'story' ? [] : R.statements, commentRound: r === C.commentRound };
   if (st) {
     const m = b.answers[r][st.sid];
     if (m) v.mine = { choice: m.choice, chips: m.chips, tags: m.tags || [], result: m.result || null };
@@ -133,7 +133,7 @@ function teacherSnap(room) {
   s.bet = { round: r, status: b.status, total: C.rounds.length, answered: r >= 0 ? Object.keys(b.answers[r]).length : 0 };
   if (r >= 0) {
     const R = C.rounds[r];
-    Object.assign(s.bet, { title: R.title, ask: R.ask, statements: R.statements, answer: R.answer, explain: R.explain, commentRound: r === C.commentRound });
+    Object.assign(s.bet, { title: R.title, statements: R.statements, answer: R.answer, explain: R.explain, commentRound: r === C.commentRound });
     s.bet.top = leaderboard(room, 5);
     if (b.status === 'revealed') s.bet.dist = distribution(room, r);
   }
@@ -293,11 +293,12 @@ function teacherAct(room, m) {
     case 'phase': if (C.phases.some(p => p.key === m.v)) { room.phase = m.v; room.timerEnd = null; } break;
     case 'round': {
       const r = Number(m.v); if (!(r >= 0 && r < C.rounds.length)) return;
-      b.round = r; b.status = 'open'; b.answers[r] = {};
+      b.round = r; b.status = 'story'; b.answers[r] = {};
       for (const st of room.students.values()) if (st.chips <= 0) st.chips = 1; // 구제 칩
       room.items.forEach((it, k) => { if (it.kind === 'comment' && r === C.commentRound) room.items.delete(k); });
       break;
     }
+    case 'openbet': { if (b.round >= 0 && b.status === 'story') b.status = 'open'; break; }
     case 'reveal': {
       const r = b.round; if (r < 0 || b.status !== 'open') return;
       const R = C.rounds[r];

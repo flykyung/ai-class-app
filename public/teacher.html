@@ -107,12 +107,13 @@
     var b = T.bet, h = '<div class="row" style="margin-bottom:14px">';
     for (var i = 0; i < b.total; i++) {
       var on = b.round === i;
-      h += '<button class="btn' + (on ? ' primary' : '') + '" data-a="round" data-v="' + i + '">라운드 ' + (i + 1) + (on ? (b.status === 'revealed' ? ' (공개됨)' : ' (진행 중)') : ' 시작') + '</button>';
+      h += '<button class="btn' + (on ? ' primary' : '') + '" data-a="round" data-v="' + i + '">라운드 ' + (i + 1) + (on ? (b.status === 'revealed' ? ' (공개됨)' : b.status === 'story' ? ' (이야기 중)' : ' (진행 중)') : ' 시작') + '</button>';
     }
+    if (b.round >= 0 && b.status === 'story') h += '<button class="btn primary" data-a="openbet">선택 시작</button><span class="muted">지금은 학생이 선택할 수 없음 (슬라이드 이야기 중)</span>';
     if (b.round >= 0 && b.status === 'open') h += '<button class="btn primary" data-a="reveal">정답 공개</button><span class="muted">답한 학생 ' + b.answered + ' / ' + T.students.length + '명</span>';
     h += '</div>';
     if (b.round < 0) return h + '<div class="panel"><h2>AI 거짓말 탐정</h2><p class="muted">라운드를 시작하면 학생 화면에 문제가 뜸. 칩 6개로 시작, 1~3개를 걺.</p></div>';
-    h += '<div class="big-chat"><div class="chat-q"><span>' + esc(b.ask || '') + '</span></div><div class="chat-who"><i>AI</i>AI 답변</div></div><div class="big-st bubble-ai">';
+    h += '<div class="label">' + esc(b.title) + '</div><div class="big-st">';
     b.statements.forEach(function (t, i) {
       var right = b.status === 'revealed' && i === b.answer;
       h += '<div class="opt' + (right ? ' right' : '') + '"><b>' + CIRC[i] + '</b><span>' + esc(t) + '</span></div>';
@@ -268,6 +269,7 @@
     rejoin: function () { var c = (drafts.rc || '').trim(), p = (drafts.pin || '').trim(); sessionStorage.setItem('tcode', c); sessionStorage.setItem('tpin', p); code = c; pin = p; send({ t: 'tjoin', code: c, pin: p }); },
     phase: function (v) { send({ t: 'phase', v: v }); },
     round: function (v) { send({ t: 'round', v: +v }); },
+    openbet: function () { send({ t: 'openbet' }); },
     reveal: function () { send({ t: 'reveal' }); },
     lock: function (v) { send({ t: 'lock', v: v === '1' }); },
     timer: function () { var m = parseFloat(drafts.min); if (m > 0) send({ t: 'timer', min: m }); },
