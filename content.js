@@ -55,12 +55,12 @@ module.exports = {
   cards: [
     { id: 1, title: '일회용 컵 vs 다회용 컵', desc: '다회용이 정말 더 친환경일까?', topic: '다회용 컵' },
     { id: 2, title: '전기차', desc: '정말 환경에 도움이 될까?', topic: '전기차' },
-    { id: 3, title: 'AI와 자원', desc: '질문 한 번에 전기와 물이 얼마나 들까?', topic: 'AI 사용' },
-    { id: 4, title: '에코백', desc: '몇 번 써야 비닐봉지보다 나을까?', topic: '에코백' },
-    { id: 5, title: '분리배출', desc: '헷갈리는 쓰레기, 어떻게 버릴까?', topic: '분리배출' },
-    { id: 6, title: '급식 잔반', desc: '우리 학교에서 어떻게 줄일 수 있을까?', topic: '급식 잔반 줄이기' },
-    { id: 7, title: '폭염과 열섬', desc: '학교 운동장은 왜 더 뜨거울까?', topic: '학교 운동장의 열섬 현상' },
-    { id: 8, title: '겨울철 난방', desc: '어디서 새고 어떻게 아낄 수 있을까?', topic: '학교 난방 에너지 절약' }
+    { id: 3, title: '에코백', desc: '몇 번 써야 비닐봉지보다 나을까?', topic: '에코백' },
+    { id: 4, title: 'AI 사용', desc: 'AI를 쓰면 정말 환경에 나쁠까?', topic: 'AI 사용' },
+    { id: 5, title: '종이 빨대', desc: '정말 친환경일까?', topic: '종이 빨대' },
+    { id: 6, title: '플라스틱 재활용', desc: '정말 환경에 도움이 될까?', topic: '플라스틱 재활용' },
+    { id: 7, title: '급식 채식의 날', desc: '늘리면 환경에 도움이 될까?', topic: '급식 채식의 날' },
+    { id: 8, title: '전자책 vs 종이책', desc: '어느 쪽이 환경에 나을까?', topic: '전자책' }
   ],
 
   // {topic} 은 모둠이 고른 카드의 topic 으로 바뀜
