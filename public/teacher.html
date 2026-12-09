@@ -112,7 +112,7 @@
     if (b.round >= 0 && b.status === 'open') h += '<button class="btn primary" data-a="reveal">정답 공개</button><span class="muted">답한 학생 ' + b.answered + ' / ' + T.students.length + '명</span>';
     h += '</div>';
     if (b.round < 0) return h + '<div class="panel"><h2>AI 거짓말 탐정</h2><p class="muted">라운드를 시작하면 학생 화면에 문제가 뜸. 칩 6개로 시작, 1~3개를 걺.</p></div>';
-    h += '<div class="label">' + esc(b.title) + '</div><div class="big-st">';
+    h += '<div class="big-chat"><div class="chat-q"><span>' + esc(b.ask || '') + '</span></div><div class="chat-who"><i>AI</i>AI 답변</div></div><div class="big-st bubble-ai">';
     b.statements.forEach(function (t, i) {
       var right = b.status === 'revealed' && i === b.answer;
       h += '<div class="opt' + (right ? ' right' : '') + '"><b>' + CIRC[i] + '</b><span>' + esc(t) + '</span></div>';
