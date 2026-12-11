@@ -30,7 +30,7 @@
       else if (m.t === 'tjoined') { code = m.code; errMsg = ''; }
       else if (m.t === 'state') { T = m.s; offset = T.now - Date.now(); render(); }
       else if (m.t === 'err') { errMsg = m.m; if (/없는 방/.test(m.m)) { sessionStorage.removeItem('tcode'); T = null; } render(); }
-      else if (m.t === 'closed') { sessionStorage.removeItem('tcode'); T = null; code = null; errMsg = '수업을 끝냈음.'; render(); }
+      else if (m.t === 'closed') { sessionStorage.removeItem('tcode'); T = null; code = null; errMsg = '수업이 끝났어요.'; render(); }
     };
     ws.onclose = function () { setTimeout(connect, 1000); };
   }
@@ -99,7 +99,7 @@
       '<div class="muted">방 코드</div><div style="font-size:3rem;font-weight:800;letter-spacing:.1em">' + T.code + '</div></div>' +
       '<img class="qr" src="/api/qr?u=' + encodeURIComponent(url) + '" alt="QR"></div>' +
       '<div class="grow panel"><div class="label">입장한 학생 (' + T.students.length + '명)</div><div class="row">' +
-      (T.students.length ? T.students.map(function (s) { return '<span class="pill' + (s.online ? ' ok' : '') + '">' + esc(s.name) + '</span>'; }).join('') : '<span class="muted">아직 없음</span>') + '</div></div></div>';
+      (T.students.length ? T.students.map(function (s) { return '<span class="pill' + (s.online ? ' ok' : '') + '">' + esc(s.name) + '</span>'; }).join('') : '<span class="muted">아직 없어요</span>') + '</div></div></div>';
   }
 
   // --- 칩 베팅 ---
@@ -109,10 +109,10 @@
       var on = b.round === i;
       h += '<button class="btn' + (on ? ' primary' : '') + '" data-a="round" data-v="' + i + '">라운드 ' + (i + 1) + (on ? (b.status === 'revealed' ? ' (공개됨)' : b.status === 'story' ? ' (이야기 중)' : ' (진행 중)') : ' 시작') + '</button>';
     }
-    if (b.round >= 0 && b.status === 'story') h += '<button class="btn primary" data-a="openbet">선택 시작</button><span class="muted">지금은 학생이 선택할 수 없음 (슬라이드 이야기 중)</span>';
+    if (b.round >= 0 && b.status === 'story') h += '<button class="btn primary" data-a="openbet">선택 시작</button><span class="muted">지금은 학생이 선택할 수 없어요 (슬라이드 이야기 중)</span>';
     if (b.round >= 0 && b.status === 'open') h += '<button class="btn primary" data-a="reveal">정답 공개</button><span class="muted">답한 학생 ' + b.answered + ' / ' + T.students.length + '명</span>';
     h += '</div>';
-    if (b.round < 0) return h + '<div class="panel"><h2>AI 거짓말 탐정</h2><p class="muted">라운드를 시작하면 학생 화면에 문제가 뜸. 칩 6개로 시작, 1~3개를 걺.</p></div>';
+    if (b.round < 0) return h + '<div class="panel"><h2>AI 거짓말 탐정</h2><p class="muted">라운드를 시작하면 학생 화면에 문제가 떠요. 칩 6개로 시작하고, 1~3개를 걸어요.</p></div>';
     h += '<div class="label">' + esc(b.title) + '</div><div class="big-st">';
     b.statements.forEach(function (t, i) {
       var right = b.status === 'revealed' && i === b.answer;
@@ -127,7 +127,7 @@
       h += '<div class="bar' + (i === b.answer ? ' right' : '') + '"><span class="n">' + CIRC[i] + '</span><div class="track"><div class="fill" style="width:' + (x.count / max * 100) + '%"></div></div><span class="v">' + x.count + '명 · 칩 ' + x.chips + '</span></div>';
     });
     h += '</div><p style="margin:10px 0 0"><b>칩 3개를 걸고 틀린 학생: ' + d.c3wrong + '명</b></p></div>' +
-      '<div class="grow panel"><div class="label">어떻게 알았어? (이유 탭)</div><div class="bars">';
+      '<div class="grow panel"><div class="label">어떻게 알았나요? (이유 탭)</div><div class="bars">';
     var tmax = Math.max.apply(null, d.tags.concat([1]));
     cfg.tags.forEach(function (t, i) { h += '<div class="bar"><span class="v" style="width:11em;color:var(--ink)">' + esc(t) + '</span><div class="track"><div class="fill" style="width:' + (d.tags[i] / tmax * 100) + '%"></div></div><span class="n" style="font-size:1rem">' + d.tags[i] + '</span></div>'; });
     h += '</div></div></div>';
@@ -139,7 +139,7 @@
     var list = T.items.filter(function (i) { return i.kind === 'comment'; }).sort(function (a, b) { return b.hearts - a.hearts; });
     var h = '<div class="panel" style="margin-top:14px"><div class="row"><div class="label" style="margin:0">학생들의 근거 한 줄 (' + list.length + '개)</div>' +
       '<button class="btn sm" style="margin-left:auto" data-a="voting" data-v="comment|' + (T.voting.comment ? 0 : 1) + '">' + (T.voting.comment ? '하트 투표 닫기' : '하트 투표 열기') + '</button></div>';
-    if (!list.length) h += '<p class="muted">아직 올라온 글이 없음.</p>';
+    if (!list.length) h += '<p class="muted">아직 올라온 글이 없어요.</p>';
     list.forEach(function (i, k) {
       h += '<div class="rank"><span class="no">' + (k + 1) + '</span><span>' + esc(i.text) + ' <span class="muted small">' + esc(i.name) + '</span></span><span class="h">하트 ' + i.hearts + '</span><button class="btn sm danger" data-a="del" data-v="' + esc(i.id) + '">삭제</button></div>';
     });
@@ -148,7 +148,7 @@
 
   // --- 주제 카드 ---
   function cards() {
-    var h = '<div class="row" style="margin-bottom:14px"><button class="btn' + (T.locked ? '' : ' primary') + '" data-a="lock" data-v="' + (T.locked ? 0 : 1) + '">' + (T.locked ? '선택 다시 열기' : '선택 마감하기') + '</button><span class="muted">' + (T.locked ? '지금은 학생이 카드를 바꿀 수 없음.' : '카드당 정원 ' + cfg.capacity + '명. 같은 카드끼리 모둠이 됨.') + '</span></div><div class="g-grid">';
+    var h = '<div class="row" style="margin-bottom:14px"><button class="btn' + (T.locked ? '' : ' primary') + '" data-a="lock" data-v="' + (T.locked ? 0 : 1) + '">' + (T.locked ? '선택 다시 열기' : '선택 마감하기') + '</button><span class="muted">' + (T.locked ? '지금은 카드를 바꿀 수 없어요.' : '카드당 정원 ' + cfg.capacity + '명. 같은 카드끼리 모둠이 돼요.') + '</span></div><div class="g-grid">';
     cfg.cards.forEach(function (c) {
       var g = T.groups.find(function (x) { return x.id === c.id; });
       var n = g ? g.members.length : 0;
@@ -168,7 +168,7 @@
     return g.hasPhoto ? '<img class="thumb" data-a="zoom" data-v="' + g.id + '" src="/api/photo/' + code + '/' + g.id + '?t=' + g.photoAt + '">' : '<div class="thumb empty">사진 없음</div>';
   }
   function compare() {
-    if (!T.groups.length) return '<div class="panel muted">아직 모둠이 없음. 주제 카드 단계에서 학생이 카드를 고르면 만들어짐.</div>';
+    if (!T.groups.length) return '<div class="panel muted">아직 모둠이 없어요. 주제 카드 단계에서 카드를 고르면 만들어져요.</div>';
     var up = T.groups.filter(function (g) { return g.hasPhoto; }).length;
     var h = '<p class="muted" style="margin:0 0 12px">비교판 사진 업로드 ' + up + ' / ' + T.groups.length + '모둠</p><div class="g-grid">';
     T.groups.forEach(function (g) {
@@ -178,15 +178,15 @@
     return h + '</div>';
   }
   function gallery() {
-    if (!T.groups.length) return '<div class="panel muted">모둠이 없음.</div>';
-    var h = '<p class="muted" style="margin:0 0 12px">사진을 누르면 크게 보임. 서로 다른 주장, 수치, 출처, 어투를 찾아 발문함.</p><div class="gallery">';
+    if (!T.groups.length) return '<div class="panel muted">모둠이 없어요.</div>';
+    var h = '<p class="muted" style="margin:0 0 12px">사진을 누르면 크게 보여요. 서로 다른 주장, 수치, 출처, 어투를 찾아보세요.</p><div class="gallery">';
     T.groups.forEach(function (g) { h += '<div class="g-box"><div class="row" style="margin-bottom:6px"><b>' + g.id + '. ' + esc(g.title) + '</b>' + (g.hasPhoto ? '<button class="btn sm danger" style="margin-left:auto" data-a="delphoto" data-v="' + g.id + '">삭제</button>' : '') + '</div>' + photoThumb(g) + '</div>'; });
     return h + '</div>';
   }
 
   // --- 탐구 질문 / 검증 ---
   function question() {
-    if (!T.groups.length) return '<div class="panel muted">모둠이 없음.</div>';
+    if (!T.groups.length) return '<div class="panel muted">모둠이 없어요.</div>';
     var h = '<div class="g-grid">';
     T.groups.forEach(function (g) {
       h += '<div class="g-box"><h3>' + g.id + '. ' + esc(g.title) + '</h3><div class="label">탐구 질문</div><div>' + (g.question ? esc(g.question) : '<span class="muted">입력 전</span>') + '</div>';
@@ -197,7 +197,7 @@
   }
   function vclass(v) { return v === '사실' ? 'ok' : v === '조건부 사실' ? 'warn' : v === '거짓' ? 'bad' : ''; }
   function verify() {
-    if (!T.groups.length) return '<div class="panel muted">모둠이 없음.</div>';
+    if (!T.groups.length) return '<div class="panel muted">모둠이 없어요.</div>';
     var total = T.groups.length * 2, done = 0;
     T.groups.forEach(function (g) { g.claims.forEach(function (c) { if (c.verdict) done++; }); });
     var h = '<p class="muted" style="margin:0 0 12px">판정 완료 ' + done + ' / ' + total + '개 주장</p><div class="g-grid">';
@@ -227,7 +227,7 @@
       h += '<button class="g-box' + (P.current === g.id ? ' cur' : '') + '" style="width:100%;text-align:left;margin-bottom:8px;cursor:pointer" data-a="setp" data-v="' + g.id + '"><b>' + g.id + '. ' + esc(g.title) + '</b> ' + (P.done.indexOf(g.id) >= 0 && P.current !== g.id ? '<span class="pill ok">완료</span>' : '') + (P.current === g.id ? '<span class="pill warn">발표 중</span>' : '') + '</button>';
     });
     h += '</div><div class="grow">';
-    if (!P.group) h += '<div class="panel"><h2>발표 모둠을 추첨함</h2><p class="muted">발표자는 모둠 안에서 추첨함. AI 화면 없이 종이를 보며 설명함.</p></div>';
+    if (!P.group) h += '<div class="panel"><h2>발표 모둠을 추첨해요</h2><p class="muted">발표자는 모둠 안에서 추첨해요. AI 화면 없이 종이를 보며 설명해요.</p></div>';
     else {
       var g = P.group;
       h += '<div class="panel"><div class="label">지금 발표</div><h2 style="margin-bottom:8px">' + g.id + '. ' + esc(g.title) + '</h2><div class="label">탐구 질문</div><div style="font-size:1.3rem;margin-bottom:8px">' + esc(g.question || '-') + '</div>';
@@ -239,7 +239,7 @@
       var mx = Math.max.apply(null, P.fb.counts.concat([1]));
       cfg.ratings.forEach(function (t, i) { h += '<div class="bar"><span class="v" style="width:9em;color:var(--ink)">' + t + '</span><div class="track"><div class="fill" style="width:' + (P.fb.counts[i] / mx * 100) + '%"></div></div><span class="n" style="font-size:1rem">' + P.fb.counts[i] + '</span></div>'; });
       h += '</div></div><div class="grow panel"><div class="label">학생들의 질문</div>';
-      if (!P.fb.questions.length) h += '<p class="muted">아직 없음.</p>';
+      if (!P.fb.questions.length) h += '<p class="muted">아직 없어요.</p>';
       P.fb.questions.forEach(function (q) { h += '<div class="rank" style="font-size:1rem"><span>' + esc(q.text) + '</span><button class="btn sm danger" style="margin-left:auto" data-a="delfb" data-v="' + P.current + '|' + q.sid + '">삭제</button></div>'; });
       h += '</div></div>';
     }
@@ -248,12 +248,12 @@
 
   function wrap() {
     var list = T.items.filter(function (i) { return i.kind === 'rule'; }).sort(function (a, b) { return b.hearts - a.hearts; });
-    var h = '<div class="row" style="margin-bottom:14px"><button class="btn' + (T.voting.rule ? '' : ' primary') + '" data-a="voting" data-v="rule|' + (T.voting.rule ? 0 : 1) + '">' + (T.voting.rule ? '하트 투표 닫기' : '하트 투표 열기') + '</button><span class="muted">모둠마다 수칙 한 줄을 제안하고, 학생이 하트를 최대 3개까지 줌.</span></div>';
-    if (!list.length) return h + '<div class="panel muted">아직 제안이 없음.</div>';
+    var h = '<div class="row" style="margin-bottom:14px"><button class="btn' + (T.voting.rule ? '' : ' primary') + '" data-a="voting" data-v="rule|' + (T.voting.rule ? 0 : 1) + '">' + (T.voting.rule ? '하트 투표 닫기' : '하트 투표 열기') + '</button><span class="muted">모둠마다 수칙 한 줄을 제안하고, 하트를 최대 3개까지 줄 수 있어요.</span></div>';
+    if (!list.length) return h + '<div class="panel muted">아직 제안이 없어요.</div>';
     list.forEach(function (i, k) {
       h += '<div class="rank" style="font-size:1.35rem;' + (k < 3 ? 'border-color:var(--acc);background:var(--acc-soft)' : '') + '"><span class="no">' + (k + 1) + '</span><span>' + esc(i.text) + ' <span class="muted small">' + esc(i.name) + '</span></span><span class="h">하트 ' + i.hearts + '</span><button class="btn sm danger" data-a="del" data-v="' + esc(i.id) + '">삭제</button></div>';
     });
-    return h + '<p class="muted small">상위 3개가 우리 반 AI 사용 수칙이 됨.</p>';
+    return h + '<p class="muted small">상위 3개가 우리 반 AI 사용 수칙이 돼요.</p>';
   }
 
   // ---------- 행동 ----------
@@ -262,7 +262,7 @@
       var p = (drafts.pin || '').trim();
       fetch('/api/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: p }) })
         .then(function (r) { return r.json(); }).then(function (j) {
-          if (!j.ok) { errMsg = '비밀번호가 맞지 않음.'; render(); return; }
+          if (!j.ok) { errMsg = '비밀번호가 맞지 않아요.'; render(); return; }
           code = j.code; pin = p; sessionStorage.setItem('tcode', code); sessionStorage.setItem('tpin', pin); send({ t: 'tjoin', code: code, pin: pin });
         });
     },
@@ -282,10 +282,10 @@
     draw: function () { send({ t: 'present', a: 'draw' }); },
     setp: function (v) { send({ t: 'present', a: 'set', gid: +v }); },
     clearp: function () { send({ t: 'present', a: 'clear' }); },
-    resetp: function () { if (confirm('발표 기록과 피드백을 모두 지움. 계속함?')) send({ t: 'reset_present' }); },
+    resetp: function () { if (confirm('발표 기록과 피드백을 모두 지워요. 계속할까요?')) send({ t: 'reset_present' }); },
     zoom: function (v) { zoom = +v; render(); },
     unzoom: function () { zoom = null; render(); },
-    close: function () { if (confirm('수업을 끝내고 모든 데이터(사진 포함)를 삭제함. 계속함?')) send({ t: 'close' }); }
+    close: function () { if (confirm('수업을 끝내고 모든 데이터(사진 포함)를 삭제해요. 계속할까요?')) send({ t: 'close' }); }
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
