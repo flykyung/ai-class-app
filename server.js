@@ -80,7 +80,10 @@ function groupView(room, g) {
     id: g.id, title: card.title, topic: card.topic,
     members: g.members.map(sid => {
       const t = qTypeOf(g, sid);
-      return { name: room.students.get(sid).name, type: t.key, typeName: t.name, role: t.role };
+      const i = g.members.indexOf(sid);
+      // 3명 모둠: 마지막 사람이 D(근거 요구형)도 함께 맡음
+      const extra = (g.members.length === 3 && i === 2) ? C.qTypes[3] : null;
+      return { name: room.students.get(sid).name, type: t.key, typeName: extra ? t.name + ' + ' + extra.name : t.name, role: extra ? t.role + ' · ' + extra.role : t.role };
     }),
     question: g.question, claims: g.claims, hasPhoto: !!g.photo, photoAt: g.photoAt, rule: g.rule
   };

@@ -162,7 +162,7 @@
   // --- 주제 카드 ---
   function cards() {
     var h = '<h2 class="title">탐구하고 싶은 카드 고르기</h2>' +
-      '<p class="muted">같은 카드를 고른 4명이 한 모둠이 됨.' + (S.locked ? ' (지금은 선택이 닫혔음)' : '') + '</p><div class="board">';
+      '<p class="muted">같은 카드를 고른 3~4명이 한 모둠이 됨.' + (S.locked ? ' (지금은 선택이 닫혔음)' : '') + '</p><div class="board">';
     cfg.cards.forEach(function (c) {
       var st = S.cards.find(function (x) { return x.id === c.id; });
       var mine = S.me.groupId === c.id, full = st.full && !mine;
