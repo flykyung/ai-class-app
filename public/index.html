@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 검증 탐구 캠프</title>
+<title>찾아가는 탐구력 강화캠프</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body class="student">
@@ -65,11 +65,10 @@
     var q = new URLSearchParams(location.search).get('c') || '';
     var c = drafts.code != null ? drafts.code : q, n = drafts.name != null ? drafts.name : (localStorage.getItem('lastName') || '');
     return '<div style="padding-top:12vh" class="stack">' +
-      '<h1 style="font-size:1.8rem">AI 검증 탐구 캠프</h1>' +
-      '<p class="muted">선생님이 알려 준 방 코드와 이름을 입력함.</p>' +
+      '<h1 style="font-size:1.35rem;line-height:1.4">2026. 찾아가는 탐구력 강화캠프(과학, 환경)</h1>' +
       (errMsg ? '<p style="color:var(--bad)">' + esc(errMsg) + '</p>' : '') +
-      '<div><div class="label">방 코드</div><input type="text" id="f-code" inputmode="numeric" maxlength="4" data-d="code" value="' + esc(c) + '"></div>' +
-      '<div><div class="label">이름</div><input type="text" id="f-name" maxlength="8" data-d="name" value="' + esc(n) + '"></div>' +
+      '<div><div class="label">칠판에 보이는 방 코드를 입력하세요.</div><input type="text" id="f-code" inputmode="numeric" maxlength="4" data-d="code" value="' + esc(c) + '"></div>' +
+      '<div><div class="label">자신의 이름을 입력하세요.</div><input type="text" id="f-name" maxlength="8" data-d="name" value="' + esc(n) + '"></div>' +
       '<button class="btn primary" style="width:100%" data-a="join">입장</button></div>';
   }
 
