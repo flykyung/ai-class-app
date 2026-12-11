@@ -228,10 +228,10 @@
       h += '<button class="g-box' + (P.current === g.id ? ' cur' : '') + '" style="width:100%;text-align:left;margin-bottom:8px;cursor:pointer" data-a="setp" data-v="' + g.id + '"><b>' + g.id + '. ' + esc(g.title) + '</b> ' + (P.done.indexOf(g.id) >= 0 && P.current !== g.id ? '<span class="pill ok">완료</span>' : '') + (P.current === g.id ? '<span class="pill warn">발표 중</span>' : '') + '</button>';
     });
     h += '</div><div class="grow">';
-    if (!P.group) h += '<div class="panel"><h2>발표 모둠을 추첨해요</h2><p class="muted">발표자는 모둠 안에서 추첨해요. AI 화면 없이 종이를 보며 설명해요.</p></div>';
+    if (!P.group) h += '<div class="panel"><h2>발표 모둠을 추첨해요</h2><p class="muted">모둠이 정해지면 그 모둠에서 발표자도 추첨해요. 1분 30초 동안 최대한 종이를 보면서 읽지 말고 설명해요.</p></div>';
     else {
       var g = P.group;
-      h += '<div class="panel"><div class="label">지금 발표</div><h2 style="margin-bottom:8px">' + g.id + '. ' + esc(g.title) + '</h2><div class="label">탐구 질문</div><div style="font-size:1.3rem;margin-bottom:8px">' + esc(g.question || '-') + '</div>';
+      h += '<div class="panel"><div class="label">지금 발표</div><h2 style="margin-bottom:8px">' + g.id + '. ' + esc(g.title) + '</h2><div class="row" style="margin-bottom:10px"><button class="btn sm primary" data-a="speaker">발표자 뽑기</button>' + (P.speaker ? '<span style="font-size:1.6rem;font-weight:800">' + esc(P.speaker) + '</span>' : '<span class="muted">모둠 안에서 한 명을 추첨해요</span>') + '</div><div class="label">탐구 질문</div><div style="font-size:1.3rem;margin-bottom:8px">' + esc(g.question || '-') + '</div>';
       g.claims.forEach(function (c, i) {
         if (i > 0 && !c.text) return;
         h += '<div class="claim"><div class="muted small">주장 ' + (i + 1) + '</div><div style="font-size:1.15rem">' + esc(c.text || '-') + '</div>' +
@@ -251,11 +251,15 @@
   function wrap() {
     var list = T.items.filter(function (i) { return i.kind === 'rule'; }).sort(function (a, b) { return b.hearts - a.hearts; });
     var h = '<div class="row" style="margin-bottom:14px"><button class="btn' + (T.voting.rule ? '' : ' primary') + '" data-a="voting" data-v="rule|' + (T.voting.rule ? 0 : 1) + '">' + (T.voting.rule ? '하트 투표 닫기' : '하트 투표 열기') + '</button><span class="muted">모둠마다 수칙 한 줄을 제안하고, 하트를 최대 3개까지 줄 수 있어요.</span></div>';
+    var fr = T.finalRules || [];
+    h += '<div class="panel stack" style="margin-bottom:14px"><div class="label">우리 반 AI 사용 수칙 (직접 쓰거나, 아래 제안에서 골라 넣어요)</div>';
+    for (var q = 0; q < 5; q++) { var dv = drafts['fr' + q] != null ? drafts['fr' + q] : (fr[q] || ''); h += '<input type="text" id="f-fr' + q + '" maxlength="80" data-d="fr' + q + '" placeholder="' + (q + 1) + '번 수칙" value="' + esc(dv) + '">'; }
+    h += '<div class="row"><button class="btn primary" data-a="setrules">확정해서 학생 화면에 보여 주기</button><button class="btn" data-a="clearrules">수칙 숨기기</button><span class="muted">' + (fr.length ? '지금 학생 화면에 ' + fr.length + '개가 보여요.' : '아직 학생 화면에 보이지 않아요.') + '</span></div></div>';
     if (!list.length) return h + '<div class="panel muted">아직 제안이 없어요.</div>';
     list.forEach(function (i, k) {
-      h += '<div class="rank" style="font-size:1.35rem;' + (k < 3 ? 'border-color:var(--acc);background:var(--acc-soft)' : '') + '"><span class="no">' + (k + 1) + '</span><span>' + esc(i.text) + ' <span class="muted small">' + esc(i.name) + '</span></span><span class="h">하트 ' + i.hearts + '</span><button class="btn sm danger" data-a="del" data-v="' + esc(i.id) + '">삭제</button></div>';
+      h += '<div class="rank" style="font-size:1.35rem;' + (k < 3 && T.voting.rule ? 'border-color:var(--acc);background:var(--acc-soft)' : '') + '"><span class="no">' + (k + 1) + '</span><span>' + esc(i.text) + ' <span class="muted small">' + esc(i.name) + '</span></span><span class="h">하트 ' + i.hearts + '</span><button class="btn sm" data-a="addrule" data-v="' + esc(i.id) + '">수칙에 넣기</button><button class="btn sm danger" data-a="del" data-v="' + esc(i.id) + '">삭제</button></div>';
     });
-    return h + '<p class="muted small">상위 3개가 우리 반 AI 사용 수칙이 돼요.</p>';
+    return h + '<p class="muted small">모둠 제안을 보고 비슷한 것은 한 문장으로 묶어서 위 칸에 직접 쓰고 확정하세요. 하트 투표는 선택이에요.</p>';
   }
 
   // ---------- 행동 ----------
@@ -282,9 +286,13 @@
     delfb: function (v) { var p = v.split('|'); send({ t: 'delfb', gid: +p[0], sid: p[1] }); },
     delphoto: function (v) { send({ t: 'delphoto', gid: +v }); },
     draw: function () { send({ t: 'present', a: 'draw' }); },
+    speaker: function () { send({ t: 'present', a: 'speaker' }); },
     setp: function (v) { send({ t: 'present', a: 'set', gid: +v }); },
     clearp: function () { send({ t: 'present', a: 'clear' }); },
     resetp: function () { if (confirm('발표 기록과 피드백을 모두 지워요. 계속할까요?')) send({ t: 'reset_present' }); },
+    setrules: function () { var r = []; for (var q = 0; q < 5; q++) { var el = document.getElementById('f-fr' + q); var v = el ? el.value.trim() : ''; if (v) r.push(v); drafts['fr' + q] = undefined; } send({ t: 'setrules', rules: r }); },
+    clearrules: function () { for (var q = 0; q < 5; q++) drafts['fr' + q] = undefined; send({ t: 'setrules', rules: [] }); },
+    addrule: function (v) { var it = T.items.find(function (i) { return i.id === v; }); if (!it) return; for (var q = 0; q < 5; q++) { var el = document.getElementById('f-fr' + q); if (el && !el.value.trim()) { drafts['fr' + q] = it.text; break; } } render(); },
     zoom: function (v) { zoom = +v; render(); },
     unzoom: function () { zoom = null; render(); },
     close: function () { if (confirm('수업을 끝내고 모든 데이터(사진 포함)를 삭제해요. 계속할까요?')) send({ t: 'close' }); }

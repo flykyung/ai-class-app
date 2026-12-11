@@ -32,7 +32,7 @@ function makeRoom() {
     students: new Map(), groups: new Map(), clients: new Set(),
     bet: { round: -1, status: 'idle', answers: [{}, {}, {}] },
     items: new Map(), voting: { comment: false, rule: false },
-    present: { current: null, done: [] }, fb: new Map(), _t: null
+    present: { current: null, done: [], speaker: '' }, finalRules: [], fb: new Map(), _t: null
   };
 }
 
@@ -83,7 +83,7 @@ function groupView(room, g) {
       const i = g.members.indexOf(sid);
       // 3명 모둠: 마지막 사람이 D(근거 요구형)도 함께 맡음
       const extra = (g.members.length === 3 && i === 2) ? C.qTypes[3] : null;
-      return { name: room.students.get(sid).name, type: t.key, typeName: extra ? t.name + ' + ' + extra.name : t.name, role: extra ? t.role + ' · ' + extra.role : t.role };
+      return { name: room.students.get(sid).name, type: t.key, typeName: extra ? t.name + ' + ' + extra.name : t.name };
     }),
     question: g.question, claims: g.claims, hasPhoto: !!g.photo, photoAt: g.photoAt, rule: g.rule
   };
@@ -108,7 +108,7 @@ function fbTally(room, gid) {
   return { counts, questions, total: m.size };
 }
 function base(room) {
-  return { phase: room.phase, timerEnd: room.timerEnd, now: Date.now(), code: room.code, locked: room.locked, voting: room.voting };
+  return { phase: room.phase, timerEnd: room.timerEnd, now: Date.now(), code: room.code, locked: room.locked, voting: room.voting, finalRules: room.finalRules };
 }
 function studentSnap(room, st) {
   const s = Object.assign({ role: 'student' }, base(room));
@@ -123,7 +123,7 @@ function studentSnap(room, st) {
   if (cur) {
     const gv = groupView(room, cur);
     const mine = (room.fb.get(cur.id) || new Map()).get(st.sid) || null;
-    s.present = { group: gv, own: st.groupId === cur.id, mine };
+    s.present = { group: gv, own: st.groupId === cur.id, mine, speaker: room.present.speaker || '' };
   }
   if (g && room.fb.has(g.id)) s.received = fbTally(room, g.id);
   return s;
@@ -142,7 +142,7 @@ function teacherSnap(room) {
   }
   s.items = [...room.items.values()].filter(i => !i.hidden).map(i => ({ id: i.id, kind: i.kind, text: i.text, name: i.name, hearts: i.hearts.size }));
   const cur = room.present.current;
-  s.present = { current: cur, done: room.present.done };
+  s.present = { current: cur, done: room.present.done, speaker: room.present.speaker || '' };
   if (cur && room.groups.get(cur)) { s.present.group = groupView(room, room.groups.get(cur)); s.present.fb = fbTally(room, cur); }
   return s;
 }
@@ -321,7 +321,12 @@ function teacherAct(room, m) {
     case 'delfb': { const f = room.fb.get(Number(m.gid)); const e = f && f.get(String(m.sid)); if (e) e.q = ''; break; }
     case 'delphoto': { const g = room.groups.get(Number(m.gid)); if (g) { g.photo = null; g.photoAt = null; } break; }
     case 'present': {
-      if (m.a === 'clear') { room.present.current = null; break; }
+      if (m.a === 'clear') { room.present.current = null; room.present.speaker = ''; break; }
+      if (m.a === 'speaker') {
+        const cg = room.groups.get(room.present.current);
+        if (cg && cg.members.length) { const sid = cg.members[Math.floor(Math.random() * cg.members.length)]; room.present.speaker = room.students.get(sid).name; }
+        break;
+      }
       let gid = Number(m.gid);
       if (m.a === 'draw') {
         const pool = [...room.groups.values()].filter(g => g.members.length && !room.present.done.includes(g.id)).map(g => g.id);
@@ -330,10 +335,12 @@ function teacherAct(room, m) {
       }
       if (!room.groups.has(gid)) return;
       room.present.current = gid;
+      room.present.speaker = '';
       if (!room.present.done.includes(gid)) room.present.done.push(gid);
       break;
     }
-    case 'reset_present': room.present = { current: null, done: [] }; room.fb = new Map(); break;
+    case 'reset_present': room.present = { current: null, done: [], speaker: '' }; room.fb = new Map(); break;
+    case 'setrules': room.finalRules = (Array.isArray(m.rules) ? m.rules : []).map(x => clip(x, 80)).filter(Boolean).slice(0, 6); break;
     case 'kick': { const st = room.students.get(String(m.sid)); if (st) { removeFromGroup(room, st); room.students.delete(st.sid); } break; }
     default: return;
   }
