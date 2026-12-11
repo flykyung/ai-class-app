@@ -190,7 +190,7 @@
     var h = '<div class="g-grid">';
     T.groups.forEach(function (g) {
       h += '<div class="g-box"><h3>' + g.id + '. ' + esc(g.title) + '</h3><div class="label">탐구 질문</div><div>' + (g.question ? esc(g.question) : '<span class="muted">입력 전</span>') + '</div>';
-      g.claims.forEach(function (c, i) { h += '<div class="claim"><div class="muted small">확인할 주장 ' + (i + 1) + '</div>' + (c.text ? esc(c.text) : '<span class="muted">입력 전</span>') + '</div>'; });
+      g.claims.forEach(function (c, i) { if (i > 0 && !c.text) return; h += '<div class="claim"><div class="muted small">확인할 주장 ' + (i + 1) + '</div>' + (c.text ? esc(c.text) : '<span class="muted">입력 전</span>') + '</div>'; });
       h += '</div>';
     });
     return h + '</div>';
@@ -198,12 +198,13 @@
   function vclass(v) { return v === '사실' ? 'ok' : v === '조건부 사실' ? 'warn' : v === '거짓' ? 'bad' : ''; }
   function verify() {
     if (!T.groups.length) return '<div class="panel muted">모둠이 없어요.</div>';
-    var total = T.groups.length * 2, done = 0;
-    T.groups.forEach(function (g) { g.claims.forEach(function (c) { if (c.verdict) done++; }); });
+    var total = 0, done = 0;
+    T.groups.forEach(function (g) { g.claims.forEach(function (c, i) { if (c.text || i === 0) total++; if (c.verdict && (c.text || i === 0)) done++; }); });
     var h = '<p class="muted" style="margin:0 0 12px">판정 완료 ' + done + ' / ' + total + '개 주장</p><div class="g-grid">';
     T.groups.forEach(function (g) {
       h += '<div class="g-box"><h3>' + g.id + '. ' + esc(g.title) + '</h3>';
       g.claims.forEach(function (c, i) {
+        if (i > 0 && !c.text) return;
         h += '<div class="claim"><div class="muted small">주장 ' + (i + 1) + '</div>' + (c.text ? esc(c.text) : '<span class="muted">-</span>') +
           '<div style="margin-top:4px">' + (c.verdict ? '<span class="pill ' + vclass(c.verdict) + '">' + esc(c.verdict) + '</span>' : '<span class="pill">판정 전</span>') + '</div>' +
           (c.evidence ? '<div class="small" style="margin-top:4px">' + esc(c.evidence) + '</div>' : '') + '</div>';
@@ -232,6 +233,7 @@
       var g = P.group;
       h += '<div class="panel"><div class="label">지금 발표</div><h2 style="margin-bottom:8px">' + g.id + '. ' + esc(g.title) + '</h2><div class="label">탐구 질문</div><div style="font-size:1.3rem;margin-bottom:8px">' + esc(g.question || '-') + '</div>';
       g.claims.forEach(function (c, i) {
+        if (i > 0 && !c.text) return;
         h += '<div class="claim"><div class="muted small">주장 ' + (i + 1) + '</div><div style="font-size:1.15rem">' + esc(c.text || '-') + '</div>' +
           '<div style="margin-top:4px">' + (c.verdict ? '<span class="pill ' + vclass(c.verdict) + '">' + esc(c.verdict) + '</span>' : '<span class="pill">판정 전</span>') + '</div>' + (c.evidence ? '<div class="small" style="margin-top:4px">' + esc(c.evidence) + '</div>' : '') + '</div>';
       });

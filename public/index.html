@@ -218,8 +218,8 @@
       '<div class="panel stack"><div class="label">우리 모둠의 탐구 질문 (한 줄)</div>' +
       '<input type="text" id="f-q" maxlength="100" data-d="q" data-auto="q" placeholder="예) 다회용 컵은 몇 번 써야 환경에 도움이 될까?" value="' + esc(qv) + '">' +
       '<p class="muted small">“몇 번, 언제, 어떤 조건”처럼 확인할 수 있는 말을 넣어 보세요.</p>' +
-      '<div class="label">확인할 주장 1</div><textarea id="f-c0" data-d="c0" data-auto="q" placeholder="AI가 한 말 중 확인하고 싶은 문장">' + esc(c0) + '</textarea>' +
-      '<div class="label">확인할 주장 2</div><textarea id="f-c1" data-d="c1" data-auto="q" placeholder="AI가 한 말 중 확인하고 싶은 문장">' + esc(c1) + '</textarea>' +
+      '<div class="label">확인할 주장 1</div><textarea id="f-c0" data-d="c0" data-auto="q" placeholder="A3 종이에 쓴 AI의 주장 중 확인하고 싶은 문장">' + esc(c0) + '</textarea>' +
+      '<div class="label">확인할 주장 2 (선택)</div><textarea id="f-c1" data-d="c1" data-auto="q" placeholder="A3 종이에 쓴 AI의 주장 중 확인하고 싶은 문장 (없으면 비워 두세요)">' + esc(c1) + '</textarea>' +
       '<p class="muted small">자동으로 저장되고 모둠원과 함께 볼 수 있어요.</p></div>' +
       '<div class="panel" style="margin-top:12px"><div class="label">이렇게 확인해요</div><div class="muted">수치가 다르면 공공기관·연구기관 자료를 보고, 출처가 수상하면 원문을 열어 보고, 모둠원 답이 다르면 다른 자료 한 곳과 교차 확인해요.</div></div>';
   }
@@ -230,6 +230,7 @@
     var h = '<div class="label">활동 2</div><h2 class="title">검증과 판정</h2>' +
       '<div class="panel muted small">확인할 것: ① 출처가 실제로 있는가 ② 출처가 정말 그렇게 말하는가 ③ 언제, 누가 낸 자료인가, 다른 곳과 맞는가. AI에게 “맞아?”라고 묻지 말고 출처를 직접 열어 보세요.</div>';
     g.claims.forEach(function (c, i) {
+      if (i > 0 && !c.text) return;
       var ev = drafts['e' + i] != null ? drafts['e' + i] : c.evidence;
       var lk = drafts['l' + i] != null ? drafts['l' + i] : c.link;
       h += '<div class="panel stack" style="margin-top:12px"><div class="label">주장 ' + (i + 1) + '</div><div>' + (c.text ? esc(c.text) : '<span class="muted">아직 입력되지 않았어요 (탐구 질문 단계에서 입력해요)</span>') + '</div>' +
