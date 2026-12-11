@@ -349,9 +349,9 @@ wss.on('connection', ws => {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (m.t === 'join') {
       const room = rooms.get(String(m.code));
-      if (!room) return send(ws, { t: 'err', m: '없는 방입니다. 코드를 다시 확인함.' });
+      if (!room) return send(ws, { t: 'err', m: '없는 방이에요. 코드를 다시 확인해 주세요.' });
       const name = clip(m.name, 8);
-      if (!name) return send(ws, { t: 'err', m: '이름을 입력함.' });
+      if (!name) return send(ws, { t: 'err', m: '이름을 입력해 주세요.' });
       let st = m.sid && room.students.get(String(m.sid));
       if (!st) {
         const sid = uid();

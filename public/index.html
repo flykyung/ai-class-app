@@ -38,7 +38,7 @@
         errMsg = m.m;
         if (/없는 방/.test(m.m)) { S = null; localStorage.removeItem('lastCode'); }
         render();
-      } else if (m.t === 'closed') { S = null; localStorage.removeItem('lastCode'); errMsg = '수업이 끝났음. 수고했음.'; render(); }
+      } else if (m.t === 'closed') { S = null; localStorage.removeItem('lastCode'); errMsg = '수업이 끝났어요. 수고했어요!'; render(); }
     };
     ws.onclose = function () { setTimeout(connect, 1000); };
   }
@@ -97,27 +97,27 @@
   }
 
   function lobby() {
-    return '<div class="panel stack"><h2 class="title">잠시 기다림</h2><p class="muted">선생님이 시작하면 화면이 바뀜. 오늘 쓸 AI에 로그인해 둠.</p></div>';
+    return '<div class="panel stack"><h2 class="title">잠시 다른 친구들을 기다려요.</h2><p class="muted">선생님이 시작하면 화면이 바뀝니다.<br>오늘 쓸 AI에 로그인해 주세요.</p></div>';
   }
 
   // --- 칩 베팅 ---
   function bet() {
     var b = S.bet;
-    if (b.round < 0) return '<div class="panel"><h2 class="title">AI 거짓말 탐정</h2><p class="muted">틀린 문장 1개를 찾아 칩을 검. 곧 시작함.</p></div>';
+    if (b.round < 0) return '<div class="panel"><h2 class="title">AI 거짓말 탐정</h2><p class="muted">틀린 문장 1개를 찾아 칩을 걸어요. 곧 시작해요.</p></div>';
     var h = '<div class="label">라운드 ' + (b.round + 1) + ' / ' + b.total + '</div><h2 class="title">' + esc(b.title) + '</h2>';
     var ck = 'c' + b.round, nk = 'n' + b.round;
     var choice = drafts[ck] != null ? drafts[ck] : (b.mine ? b.mine.choice : null);
     var chips = drafts[nk] != null ? drafts[nk] : (b.mine ? b.mine.chips : null);
-    if (b.status === 'story') return '<div class="label">라운드 ' + (b.round + 1) + ' / ' + b.total + '</div><div class="panel stack"><h2 class="title">선생님 화면을 봄</h2><p class="muted">이야기를 다 들으면 선택 화면이 열림.</p></div>';
+    if (b.status === 'story') return '<div class="label">라운드 ' + (b.round + 1) + ' / ' + b.total + '</div><div class="panel stack"><h2 class="title">선생님 화면을 봐 주세요</h2><p class="muted">이야기를 다 들으면 선택 화면이 열립니다.</p></div>';
     if (b.status === 'open') {
-      h += '<p class="muted">틀린 문장 1개를 고르고, 칩을 1~3개 검.</p><div class="stack">';
+      h += '<p class="muted">틀린 문장 1개를 고르고, 칩을 1~3개 걸어요.</p><div class="stack">';
       b.statements.forEach(function (t, i) {
         h += '<button class="opt' + (choice === i ? ' sel' : '') + '" data-a="choose" data-v="' + i + '"><b>' + CIRC[i] + '</b><span>' + esc(t) + '</span></button>';
       });
       h += '</div><div class="label" style="margin-top:16px">걸 칩 (가진 칩 ' + S.me.chips + '개)</div><div class="chips">';
       for (var n = 1; n <= cfg.maxBet; n++) h += '<button class="chip' + (chips === n ? ' sel' : '') + '" data-a="chips" data-v="' + n + '"' + (n > S.me.chips ? ' disabled' : '') + '>' + n + '</button>';
       h += '</div><button class="btn primary" style="width:100%;margin-top:16px" data-a="bet"' + (choice == null || !chips ? ' disabled' : '') + '>' + (b.mine ? '다시 베팅하기' : '베팅하기') + '</button>';
-      if (b.mine) h += '<p class="muted small" style="margin-top:8px">베팅함: ' + CIRC[b.mine.choice] + ' · 칩 ' + b.mine.chips + '개. 정답 공개 전까지 바꿀 수 있음.</p>';
+      if (b.mine) h += '<p class="muted small" style="margin-top:8px">베팅했어요: ' + CIRC[b.mine.choice] + ' · 칩 ' + b.mine.chips + '개. 정답 공개 전까지 바꿀 수 있어요.</p>';
       return h;
     }
     // 정답 공개 후
@@ -130,16 +130,16 @@
     if (b.mine) {
       var r = b.mine.result;
       h += '<p style="margin:12px 0"><span class="pill ' + (r && r.ok ? 'ok' : 'bad') + '">' + (r && r.ok ? '맞힘 +' + r.delta : '틀림 ' + (r ? r.delta : '')) + '칩</span> 지금 칩 ' + S.me.chips + '개</p>';
-      h += '<div class="label">어떻게 알았어(또는 왜 속았어)?</div><div class="stack" style="margin-top:0">';
+      h += '<div class="label">어떻게 알았나요? (또는 왜 속았나요?)</div><div class="stack" style="margin-top:0">';
       cfg.tags.forEach(function (t, i) {
         var on = b.mine.tags.indexOf(i) >= 0;
         h += '<button class="opt' + (on ? ' sel' : '') + '" data-a="tag" data-v="' + i + '"><b></b><span>' + esc(t) + '</span></button>';
       });
       h += '</div>';
-    } else h += '<p class="muted" style="margin:12px 0">이번 라운드는 베팅하지 않았음.</p>';
+    } else h += '<p class="muted" style="margin:12px 0">이번 라운드는 베팅하지 않았어요.</p>';
     if (b.commentRound) {
       var cv = drafts.comment != null ? drafts.comment : (b.myComment || '');
-      h += '<div class="label" style="margin-top:16px">내 근거 한 줄 (선택)</div><input type="text" id="f-comment" maxlength="60" data-d="comment" placeholder="어떻게 알았는지 한 줄로 씀" value="' + esc(cv) + '">' +
+      h += '<div class="label" style="margin-top:16px">내 근거 한 줄 (선택)</div><input type="text" id="f-comment" maxlength="60" data-d="comment" placeholder="어떻게 알았는지 한 줄로 써 주세요" value="' + esc(cv) + '">' +
         '<button class="btn" style="margin-top:8px" data-a="comment">근거 올리기</button>';
     }
     if (S.comments) {
@@ -151,7 +151,7 @@
     return h;
   }
   function heartList(list, kind) {
-    if (!list.length) return '<p class="muted">아직 올라온 글이 없음.</p>';
+    if (!list.length) return '<p class="muted">아직 올라온 글이 없어요.</p>';
     return list.map(function (it) {
       return '<div class="hearts"><span>' + esc(it.text) + '</span>' +
         (it.own ? '<span class="pill">내 글</span>' : '<button class="heart' + (it.hearted ? ' on' : '') + '" data-a="heart" data-v="' + esc(it.id) + '">하트</button>') + '</div>';
@@ -161,7 +161,7 @@
   // --- 주제 카드 ---
   function cards() {
     var h = '<h2 class="title">탐구하고 싶은 카드 고르기</h2>' +
-      '<p class="muted">같은 카드를 고른 3~4명이 한 모둠이 됨.' + (S.locked ? ' (지금은 선택이 닫혔음)' : '') + '</p><div class="board">';
+      '<p class="muted">같은 카드를 고른 3~4명이 한 모둠이 돼요.' + (S.locked ? ' (지금은 선택이 닫혀 있어요)' : '') + '</p><div class="board">';
     cfg.cards.forEach(function (c) {
       var st = S.cards.find(function (x) { return x.id === c.id; });
       var mine = S.me.groupId === c.id, full = st.full && !mine;
@@ -174,15 +174,15 @@
     if (S.group) {
       var tv = drafts.thought != null ? drafts.thought : S.me.thought;
       h += '<div class="panel stack" style="margin-top:16px"><div class="label">우리 모둠: ' + esc(S.group.title) + '</div>' + members(S.group) +
-        '<div class="label">AI를 보기 전에, 내 생각 한 줄</div><input type="text" id="f-thought" maxlength="120" data-d="thought" data-auto="thought" placeholder="예) 다회용 컵이 더 좋을 것 같음" value="' + esc(tv) + '">' +
-        '<p class="muted small">자동으로 저장됨.</p></div>';
+        '<div class="label">AI를 보기 전에, 내 생각 한 줄</div><input type="text" id="f-thought" maxlength="120" data-d="thought" data-auto="thought" placeholder="예) 다회용 컵이 더 좋을 것 같아요" value="' + esc(tv) + '">' +
+        '<p class="muted small">자동으로 저장돼요.</p></div>';
     }
     return h;
   }
   function members(g) {
     return g.members.map(function (m) { return '<div class="member"><span class="tp">' + m.type + '</span><span>' + esc(m.name) + '</span><span class="muted small" style="margin-left:auto">' + m.typeName + ' · ' + m.role + '</span></div>'; }).join('');
   }
-  function noGroup() { return '<div class="panel"><p class="muted">먼저 주제 카드를 고름. 선생님께 말함.</p></div>'; }
+  function noGroup() { return '<div class="panel"><p class="muted">먼저 주제 카드를 골라 주세요. 못 골랐다면 선생님께 말씀해 주세요.</p></div>'; }
 
   // --- 질문 비교 ---
   function compare() {
@@ -192,7 +192,7 @@
     var h = '<div class="label">활동 1</div><h2 class="title">같은 주제, 네 가지 질문</h2>' +
       '<div class="panel stack"><div class="row"><span class="tp pill ok">' + mine.type + ' ' + esc(q.name) + '</span><span class="muted small">내가 맡은 질문 유형</span></div>' +
       '<div style="font-size:1.05rem">' + esc(q.eg.replace('{topic}', g.topic)) + '</div>' +
-      '<p class="muted small">내 주제에 맞게 말을 바꿔서 AI에게 물음. 답에서 핵심 주장 2개를 A3 비교판의 내 열에 손으로 씀.</p></div>' +
+      '<p class="muted small">내 주제에 맞게 말을 바꿔서 AI에게 물어보세요. 답에서 핵심 주장 2개를 A3 비교판의 내 열에 손으로 쓰세요.</p></div>' +
       '<div class="label" style="margin-top:16px">우리 모둠</div><div class="panel">' + members(g) + '</div>' +
       '<div class="label" style="margin-top:16px">비교판 사진 (모둠당 1장)</div>' + photoBox(g);
     return h;
@@ -201,12 +201,12 @@
     var h = '<div class="photo-box">';
     if (g.hasPhoto) h += '<img src="/api/photo/' + code + '/' + g.id + '?t=' + g.photoAt + '" alt="비교판">';
     h += '<button class="btn' + (g.hasPhoto ? '' : ' primary') + '" data-a="photo">' + (g.hasPhoto ? '다시 찍어 올리기' : '사진 찍어 올리기') + '</button>' +
-      '<p class="muted small" style="margin:8px 0 0">종이만 위에서 똑바로 찍음. 얼굴은 찍지 않음.</p>';
+      '<p class="muted small" style="margin:8px 0 0">종이만 위에서 똑바로 찍어 주세요. 얼굴은 찍지 않아요.</p>';
     return h + '</div>';
   }
   function gallery() {
     var g = S.group;
-    return '<div class="panel"><h2 class="title">화면을 함께 봄</h2><p class="muted">선생님이 모둠 비교판을 화면에 띄움. 서로 다른 주장, 수치, 출처, 어투를 찾아 봄.</p></div>' + (g && g.hasPhoto ? '<div class="stack" style="margin-top:12px"><div class="label">우리 모둠 비교판</div>' + photoBox(g) + '</div>' : '');
+    return '<div class="panel"><h2 class="title">화면을 함께 봐요</h2><p class="muted">선생님이 모둠 비교판을 화면에 띄워요. 서로 다른 주장, 수치, 출처, 어투를 찾아보세요.</p></div>' + (g && g.hasPhoto ? '<div class="stack" style="margin-top:12px"><div class="label">우리 모둠 비교판</div>' + photoBox(g) + '</div>' : '');
   }
 
   // --- 탐구 질문 ---
@@ -217,22 +217,22 @@
     return '<div class="label">활동 2</div><h2 class="title">탐구 질문과 확인할 주장</h2>' +
       '<div class="panel stack"><div class="label">우리 모둠의 탐구 질문 (한 줄)</div>' +
       '<input type="text" id="f-q" maxlength="100" data-d="q" data-auto="q" placeholder="예) 다회용 컵은 몇 번 써야 환경에 도움이 될까?" value="' + esc(qv) + '">' +
-      '<p class="muted small">“몇 번, 언제, 어떤 조건”처럼 확인할 수 있는 말을 넣음.</p>' +
+      '<p class="muted small">“몇 번, 언제, 어떤 조건”처럼 확인할 수 있는 말을 넣어 보세요.</p>' +
       '<div class="label">확인할 주장 1</div><textarea id="f-c0" data-d="c0" data-auto="q" placeholder="AI가 한 말 중 확인하고 싶은 문장">' + esc(c0) + '</textarea>' +
       '<div class="label">확인할 주장 2</div><textarea id="f-c1" data-d="c1" data-auto="q" placeholder="AI가 한 말 중 확인하고 싶은 문장">' + esc(c1) + '</textarea>' +
-      '<p class="muted small">자동으로 저장되고 모둠원과 함께 보임.</p></div>' +
-      '<div class="panel" style="margin-top:12px"><div class="label">이렇게 확인함</div><div class="muted">수치가 다르면 공공기관·연구기관 자료, 출처가 수상하면 원문 열기, 모둠원 답이 다르면 다른 자료 한 곳과 교차 확인.</div></div>';
+      '<p class="muted small">자동으로 저장되고 모둠원과 함께 볼 수 있어요.</p></div>' +
+      '<div class="panel" style="margin-top:12px"><div class="label">이렇게 확인해요</div><div class="muted">수치가 다르면 공공기관·연구기관 자료를 보고, 출처가 수상하면 원문을 열어 보고, 모둠원 답이 다르면 다른 자료 한 곳과 교차 확인해요.</div></div>';
   }
 
   // --- 검증과 판정 ---
   function verify() {
     var g = S.group; if (!g) return noGroup();
     var h = '<div class="label">활동 2</div><h2 class="title">검증과 판정</h2>' +
-      '<div class="panel muted small">확인할 것: ① 출처가 실제로 있는가 ② 출처가 정말 그렇게 말하는가 ③ 언제, 누가 낸 자료인가, 다른 곳과 맞는가. AI에게 “맞아?”라고 묻지 않고 출처를 직접 엶.</div>';
+      '<div class="panel muted small">확인할 것: ① 출처가 실제로 있는가 ② 출처가 정말 그렇게 말하는가 ③ 언제, 누가 낸 자료인가, 다른 곳과 맞는가. AI에게 “맞아?”라고 묻지 말고 출처를 직접 열어 보세요.</div>';
     g.claims.forEach(function (c, i) {
       var ev = drafts['e' + i] != null ? drafts['e' + i] : c.evidence;
       var lk = drafts['l' + i] != null ? drafts['l' + i] : c.link;
-      h += '<div class="panel stack" style="margin-top:12px"><div class="label">주장 ' + (i + 1) + '</div><div>' + (c.text ? esc(c.text) : '<span class="muted">아직 입력되지 않음 (탐구 질문 단계에서 입력함)</span>') + '</div>' +
+      h += '<div class="panel stack" style="margin-top:12px"><div class="label">주장 ' + (i + 1) + '</div><div>' + (c.text ? esc(c.text) : '<span class="muted">아직 입력되지 않았어요 (탐구 질문 단계에서 입력해요)</span>') + '</div>' +
         '<div class="verdicts">';
       cfg.verdicts.forEach(function (v) { h += '<button class="vbtn' + (c.verdict === v ? ' sel' : '') + '" data-a="verdict" data-v="' + i + '|' + v + '">' + v + '</button>'; });
       h += '</div><div class="label">근거 한 줄</div><input type="text" id="f-e' + i + '" maxlength="160" data-d="e' + i + '" data-auto="v' + i + '" placeholder="무엇을 보고 그렇게 판정했는지" value="' + esc(ev) + '">' +
@@ -245,20 +245,20 @@
     var items = ['① 우리의 탐구 질문', '② AI에게 이렇게 물었더니 (질문 비교 결과)', '③ 우리가 검증한 주장 · 판정 · 근거 (가장 중요)', '④ 결론과 실천 가능한 해결 방안 2개', '⑤ 우리 모둠의 AI 사용법 (실제로 한 것만)'];
     return '<div class="label">활동 3</div><h2 class="title">A3 발표자료 만들기</h2>' +
       '<div class="panel stack">' + items.map(function (t) { return '<div class="member">' + t + '</div>'; }).join('') + '</div>' +
-      '<div class="panel muted" style="margin-top:12px">손으로 크게 씀. 내 말로 줄여 씀. 기기는 확인할 때만 씀. 마지막 2분은 모두 읽고 설명을 연습함.</div>';
+      '<div class="panel muted" style="margin-top:12px">손으로 크게 쓰세요. 내 말로 줄여 쓰세요. 기기는 확인할 때만 쓰세요. 마지막 2분은 모두 읽고 설명을 연습해요.</div>';
   }
 
   // --- 발표와 피드백 ---
   function present() {
     var p = S.present, h = '<div class="label">활동 4</div>';
     if (!p) {
-      h += '<div class="panel"><h2 class="title">발표를 기다림</h2><p class="muted">발표 모둠이 정해지면 화면이 바뀜.</p></div>';
+      h += '<div class="panel"><h2 class="title">발표를 기다려요</h2><p class="muted">발표 모둠이 정해지면 화면이 바뀝니다.</p></div>';
     } else {
       var g = p.group;
       h += '<h2 class="title">지금 발표: ' + esc(g.title) + '</h2><div class="panel stack"><div class="label">탐구 질문</div><div>' + esc(g.question || '-') + '</div>';
       g.claims.forEach(function (c, i) { if (c.text) h += '<div class="claim"><div class="muted small">주장 ' + (i + 1) + '</div>' + esc(c.text) + '<div class="vd">' + esc(c.verdict || '판정 전') + '</div></div>'; });
       h += '</div>';
-      if (p.own) h += '<div class="panel" style="margin-top:12px"><b>우리 모둠이 발표하는 중.</b><br><span class="muted">AI 화면 없이 종이를 보며 설명함.</span></div>';
+      if (p.own) h += '<div class="panel" style="margin-top:12px"><b>우리 모둠이 발표하는 중이에요.</b><br><span class="muted">AI 화면 없이 종이를 보며 설명해요.</span></div>';
       else {
         var r = drafts.fbr != null ? drafts.fbr : (p.mine ? p.mine.rating : null);
         var qv = drafts.fbq != null ? drafts.fbq : (p.mine ? p.mine.q : '');
@@ -266,7 +266,7 @@
         cfg.ratings.forEach(function (t, i) { h += '<button class="opt' + (r === i ? ' sel' : '') + '" data-a="fbr" data-v="' + i + '"><b></b><span>' + t + '</span></button>'; });
         h += '</div><div class="label" style="margin-top:12px">확인을 돕는 질문 한 줄 (선택)</div><input type="text" id="f-fbq" maxlength="60" data-d="fbq" placeholder="예) 그 수치는 어느 해 자료인가요?" value="' + esc(qv) + '">' +
           '<button class="btn primary" style="width:100%;margin-top:10px" data-a="fb"' + (r == null ? ' disabled' : '') + '>' + (p.mine ? '다시 보내기' : '보내기') + '</button>' +
-          (p.mine ? '<p class="muted small" style="margin-top:6px">보냄. 발표가 끝날 때까지 바꿀 수 있음.</p>' : '');
+          (p.mine ? '<p class="muted small" style="margin-top:6px">보냈어요. 발표가 끝날 때까지 바꿀 수 있어요.</p>' : '');
       }
     }
     if (S.received) {
@@ -282,7 +282,7 @@
     var g = S.group;
     var rv = drafts.rule != null ? drafts.rule : (g ? g.rule : '');
     var h = '<div class="label">마무리</div><h2 class="title">우리 반 AI 사용 수칙</h2>';
-    if (g) h += '<div class="panel stack"><div class="label">우리 모둠이 제안하는 수칙 한 줄</div><input type="text" id="f-rule" maxlength="50" data-d="rule" placeholder="예) 출처는 직접 열어 봄." value="' + esc(rv) + '"><button class="btn primary" data-a="rule">제안하기</button></div>';
+    if (g) h += '<div class="panel stack"><div class="label">우리 모둠이 제안하는 수칙 한 줄</div><input type="text" id="f-rule" maxlength="50" data-d="rule" placeholder="예) 출처는 직접 열어 봐요." value="' + esc(rv) + '"><button class="btn primary" data-a="rule">제안하기</button></div>';
     if (S.rules) h += '<hr class="hr"><div class="label">마음에 드는 수칙에 하트 (최대 3개, 지금 ' + S.rules.used + '개)</div>' + heartList(S.rules.list, 'rule');
     return h;
   }
@@ -352,8 +352,8 @@
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       var blob = await new Promise(function (r) { c.toBlob(r, 'image/jpeg', 0.82); });
       var res = await fetch('/api/photo?code=' + code + '&sid=' + sid, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
-      if (!res.ok) alert('사진을 올리지 못했음. 다시 시도함.');
-    } catch (err) { alert('사진을 올리지 못했음. 다시 시도함.'); }
+      if (!res.ok) alert('사진을 올리지 못했어요. 다시 시도해 주세요.');
+    } catch (err) { alert('사진을 올리지 못했어요. 다시 시도해 주세요.'); }
   });
 
   connect(); render();
