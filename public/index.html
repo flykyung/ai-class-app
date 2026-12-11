@@ -192,16 +192,16 @@
     var h = '<div class="label">활동 1</div><h2 class="title">같은 주제, 네 가지 질문</h2>' +
       '<div class="panel stack"><div class="row"><span class="tp pill ok">' + mine.type + ' ' + esc(q.name) + '</span><span class="muted small">내가 맡은 질문 유형</span></div>' +
       '<div style="font-size:1.05rem">' + esc(q.eg.replace('{topic}', g.topic)) + '</div>' +
-      '<p class="muted small">내 주제에 맞게 말을 바꿔서 AI에게 물어보세요. 답에서 핵심 주장 2개를 A3 비교판의 내 열에 손으로 쓰세요.</p></div>' +
+      '<p class="muted small">내 주제에 맞게 말을 바꿔서 AI에게 물어보세요. AI 답을 그대로 옮겨 적지 않고, 내가 직접 요약해서 A3 도화지에 손으로 쓰세요.</p></div>' +
       '<div class="label" style="margin-top:16px">우리 모둠</div><div class="panel">' + members(g) + '</div>' +
-      '<div class="label" style="margin-top:16px">비교판 사진 (모둠당 1장)</div>' + photoBox(g);
+      '<div class="label" style="margin-top:16px">쓴 내용은 모둠에서 한 명이 사진 찍어 올려 주세요.</div>' + photoBox(g);
     return h;
   }
   function photoBox(g) {
     var h = '<div class="photo-box">';
     if (g.hasPhoto) h += '<img src="/api/photo/' + code + '/' + g.id + '?t=' + g.photoAt + '" alt="비교판">';
     h += '<button class="btn' + (g.hasPhoto ? '' : ' primary') + '" data-a="photo">' + (g.hasPhoto ? '다시 찍어 올리기' : '사진 찍어 올리기') + '</button>' +
-      '<p class="muted small" style="margin:8px 0 0">종이만 위에서 똑바로 찍어 주세요. 얼굴은 찍지 않아요.</p>';
+      '<p class="muted small" style="margin:8px 0 0">종이만 위에서 똑바로 찍어 주세요. 얼굴은 찍지 않아요. (모둠당 1장)</p>';
     return h + '</div>';
   }
   function gallery() {
