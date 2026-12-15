@@ -33,7 +33,7 @@
       else if (m.t === 'joined') {
         code = m.code; sid = m.sid; errMsg = '';
         localStorage.setItem('sid-' + m.code, m.sid); localStorage.setItem('lastCode', m.code); localStorage.setItem('lastName', m.name);
-      } else if (m.t === 'state') { S = m.s; offset = S.now - Date.now(); errMsg = ''; render(); }
+      } else if (m.t === 'state') { S = m.s; offset = S.now - Date.now(); errMsg = ''; checkReleases(); render(); }
       else if (m.t === 'err') {
         errMsg = m.m;
         if (/없는 방/.test(m.m)) { S = null; localStorage.removeItem('lastCode'); }
@@ -324,7 +324,7 @@
   // 바뀐 칸 하나만 서버로 보냄 (다른 모둠원이 쓴 칸을 예전 글로 덮어쓰지 않도록)
   var pending = {};
   function autosave(key, field) {
-    pending[field] = true;
+    pending[field] = true; delete releaseAt[field];
     clearTimeout(timers[field]);
     timers[field] = setTimeout(function () {
       delete pending[field];
@@ -336,13 +336,32 @@
       releaseDraft(field);
     }, 600);
   }
-  // 손을 뗀 칸은 임시 글을 버리고 서버 값을 보여 줌
+  // 손을 뗀 칸은 서버에 내 글이 저장된 걸 확인한 뒤에 임시 글을 버리고 서버 값을 보여 줌
+  // (와이파이가 느릴 때 저장 전에 지우면 칸이 비어 보이고, 그 상태로 이어 쓰면 앞 글이 사라짐)
+  var releaseAt = {};
+  function serverVal(field) {
+    var g = S && S.group; if (!g) return undefined;
+    if (field === 'q') return g.question;
+    var c = g.claims && g.claims[+field[1]]; if (!c) return undefined;
+    if (field[0] === 'c') return c.text;
+    if (field[0] === 'e') return c.evidence;
+    if (field[0] === 'l') return c.link;
+  }
   function releaseDraft(field) {
+    if (drafts[field] == null) { delete releaseAt[field]; return; }
     if (field === 'thought' || pending[field]) return;
     var a = document.activeElement;
     if (a && a.dataset && a.dataset.d === field) return;
-    delete drafts[field]; render();
+    var sv = serverVal(field);
+    if ((sv || '') !== drafts[field]) {
+      // 아직 저장 확인 전: 다음 서버 소식 때 다시 확인, 5초가 지나면 서버 값으로 맞춤
+      if (!releaseAt[field]) releaseAt[field] = Date.now() + 5000;
+      if (Date.now() < releaseAt[field]) return;
+    }
+    delete releaseAt[field]; delete drafts[field]; render();
   }
+  function checkReleases() { Object.keys(releaseAt).forEach(releaseDraft); }
+  setInterval(checkReleases, 1000);
   document.addEventListener('focusout', function (e) {
     var d = e.target && e.target.dataset && e.target.dataset.d;
     if (d && e.target.dataset.auto) setTimeout(function () { releaseDraft(d); }, 700);
