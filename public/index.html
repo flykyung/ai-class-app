@@ -321,19 +321,32 @@
   }
 
   // ---------- 행동 ----------
-  function autosave(key) {
-    clearTimeout(timers[key]);
-    timers[key] = setTimeout(function () {
-      if (key === 'thought') send({ t: 'thought', text: drafts.thought });
-      else if (key === 'q') {
-        var g = S && S.group; if (!g) return;
-        send({ t: 'q', question: drafts.q != null ? drafts.q : g.question, claims: [drafts.c0 != null ? drafts.c0 : g.claims[0].text, drafts.c1 != null ? drafts.c1 : g.claims[1].text] });
-      } else if (key[0] === 'v') {
-        var i = +key[1], g2 = S && S.group; if (!g2) return;
-        send({ t: 'verdict', idx: i, evidence: drafts['e' + i] != null ? drafts['e' + i] : g2.claims[i].evidence, link: drafts['l' + i] != null ? drafts['l' + i] : g2.claims[i].link });
-      }
+  // 바뀐 칸 하나만 서버로 보냄 (다른 모둠원이 쓴 칸을 예전 글로 덮어쓰지 않도록)
+  var pending = {};
+  function autosave(key, field) {
+    pending[field] = true;
+    clearTimeout(timers[field]);
+    timers[field] = setTimeout(function () {
+      delete pending[field];
+      var v = drafts[field];
+      if (field === 'thought') send({ t: 'thought', text: v });
+      else if (field === 'q') send({ t: 'q', question: v });
+      else if (field === 'c0' || field === 'c1') { var m = { t: 'q' }; m[field] = v; send(m); }
+      else if (/^[el][01]$/.test(field)) { var o = { t: 'verdict', idx: +field[1] }; o[field[0] === 'e' ? 'evidence' : 'link'] = v; send(o); }
+      releaseDraft(field);
     }, 600);
   }
+  // 손을 뗀 칸은 임시 글을 버리고 서버 값을 보여 줌
+  function releaseDraft(field) {
+    if (field === 'thought' || pending[field]) return;
+    var a = document.activeElement;
+    if (a && a.dataset && a.dataset.d === field) return;
+    delete drafts[field]; render();
+  }
+  document.addEventListener('focusout', function (e) {
+    var d = e.target && e.target.dataset && e.target.dataset.d;
+    if (d && e.target.dataset.auto) setTimeout(function () { releaseDraft(d); }, 700);
+  });
   var actions = {
     join: function () {
       var c = (drafts.code != null ? drafts.code : new URLSearchParams(location.search).get('c') || '').trim();
@@ -371,7 +384,7 @@
   document.addEventListener('input', function (e) {
     var d = e.target.dataset && e.target.dataset.d; if (!d) return;
     drafts[d] = e.target.value;
-    if (e.target.dataset.auto) autosave(e.target.dataset.auto);
+    if (e.target.dataset.auto) autosave(e.target.dataset.auto, d);
   });
   // 라운드가 바뀌면 이전 라운드 임시값은 키가 달라 자동으로 무시됨
 

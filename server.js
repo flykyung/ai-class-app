@@ -254,8 +254,9 @@ function studentAct(room, st, m) {
     case 'thought': st.thought = clip(m.text, 120); break;
     case 'q': {
       const g = st.groupId && room.groups.get(st.groupId); if (!g) return;
-      g.question = clip(m.question, 100);
-      (m.claims || []).slice(0, 2).forEach((t, i) => { g.claims[i].text = clip(t, 120); });
+      if (m.question !== undefined) g.question = clip(m.question, 100);
+      if (m.c0 !== undefined) g.claims[0].text = clip(m.c0, 120);
+      if (m.c1 !== undefined) g.claims[1].text = clip(m.c1, 120);
       break;
     }
     case 'verdict': {
