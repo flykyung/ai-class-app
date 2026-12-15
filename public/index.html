@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>찾아가는 탐구력 강화캠프</title>
+<title>2026. 찾아가는 탐구력 강화캠프(과학, 환경)</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body class="student">
@@ -44,9 +44,28 @@
   }
 
   // ---------- 그리기 ----------
+
+  // 글을 쓰는 중에는 화면을 다시 그리지 않음 (한글 조합·키보드 유지). 단계가 바뀌면 바로 그림.
+  var pendingTimer = null, lastKey = '';
+  function typing() {
+    var a = document.activeElement;
+    return !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /^(text|search|url|email|tel|number|)$/.test(a.type)));
+  }
+  function viewKey() { var x = S ? (S.phase + '|' + (S.bet ? S.bet.round + ':' + S.bet.status : '')) : 'join'; return x; }
+  document.addEventListener('focusout', function () {
+    clearTimeout(pendingTimer);
+    pendingTimer = setTimeout(function () { if (!typing()) render(); }, 450);
+  });
+  document.addEventListener('focusin', function (e) {
+    var t = e.target; if (!t || !/^(TEXTAREA|INPUT)$/.test(t.tagName)) return;
+    setTimeout(function () { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { } }, 350);
+  });
   function render() {
     var html = S ? screen() : joinScreen();
     if (html === lastHTML) return;
+    var vk = viewKey();
+    if (typing() && vk === lastKey) return;
+    lastKey = vk;
     var a = document.activeElement, fid = a && a.id, ss = a && a.selectionStart, se = a && a.selectionEnd;
     app.innerHTML = html; lastHTML = html;
     if (fid) { var n = document.getElementById(fid); if (n) { n.focus(); try { n.setSelectionRange(ss, se); } catch (e) { } } }

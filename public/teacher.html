@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>교사 화면 · AI 검증 탐구 캠프</title>
+<title>교사 화면 · 2026. 찾아가는 탐구력 강화캠프(과학, 환경)</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body class="teacher">
@@ -35,10 +35,29 @@
     ws.onclose = function () { setTimeout(connect, 1000); };
   }
 
+
+  // 글을 쓰는 중에는 화면을 다시 그리지 않음 (한글 조합·키보드 유지). 단계가 바뀌면 바로 그림.
+  var pendingTimer = null, lastKey = '';
+  function typing() {
+    var a = document.activeElement;
+    return !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /^(text|search|url|email|tel|number|)$/.test(a.type)));
+  }
+  function viewKey() { var x = T ? (T.phase + '|' + (T.bet ? T.bet.round + ':' + T.bet.status : '')) : 'login'; return x; }
+  document.addEventListener('focusout', function () {
+    clearTimeout(pendingTimer);
+    pendingTimer = setTimeout(function () { if (!typing()) render(); }, 450);
+  });
+  document.addEventListener('focusin', function (e) {
+    var t = e.target; if (!t || !/^(TEXTAREA|INPUT)$/.test(t.tagName)) return;
+    setTimeout(function () { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { } }, 350);
+  });
   function render() {
     var html = T ? shell() : login();
     if (zoom != null && T) html += '<div class="overlay" data-a="unzoom"><img src="/api/photo/' + code + '/' + zoom + '?t=' + photoAt(zoom) + '"></div>';
     if (html === lastHTML) return;
+    var vk = viewKey();
+    if (typing() && vk === lastKey) return;
+    lastKey = vk;
     var a = document.activeElement, fid = a && a.id, ss = a && a.selectionStart, se = a && a.selectionEnd;
     app.innerHTML = html; lastHTML = html;
     if (fid) { var n = document.getElementById(fid); if (n) { n.focus(); try { n.setSelectionRange(ss, se); } catch (e) { } } }
@@ -57,7 +76,7 @@
 
   function login() {
     return '<div style="max-width:420px;margin:12vh auto;padding:0 16px" class="stack"><h1 style="font-size:1.8rem">교사 화면</h1>' +
-      '<p class="muted">AI 검증 탐구 캠프</p>' + (errMsg ? '<p style="color:var(--bad)">' + esc(errMsg) + '</p>' : '') +
+      '<p class="muted">2026. 찾아가는 탐구력 강화캠프(과학, 환경)</p>' + (errMsg ? '<p style="color:var(--bad)">' + esc(errMsg) + '</p>' : '') +
       '<div><div class="label">비밀번호</div><input type="password" id="f-pin" data-d="pin" value="' + esc(drafts.pin || '') + '"></div>' +
       '<button class="btn primary" style="width:100%" data-a="create">새 수업 만들기</button>' +
       '<hr class="hr"><div><div class="label">이미 만든 수업에 다시 들어가기 (방 코드)</div><input type="text" id="f-rc" maxlength="4" data-d="rc" value="' + esc(drafts.rc || '') + '"></div>' +

@@ -1,4 +1,4 @@
-// AI 검증 탐구 캠프 — 실시간 수업 서버 (메모리 저장, 수업 끝나면 사라짐)
+// 2026. 찾아가는 탐구력 강화캠프(과학, 환경) — 실시간 수업 서버 (메모리 저장, 수업 끝나면 사라짐)
 const http = require('http');
 const path = require('path');
 const express = require('express');
