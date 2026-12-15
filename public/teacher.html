@@ -17,8 +17,11 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 
+  // 방 코드를 안 뒤에 /ws?c=코드 로 연결함 (방마다 서버가 따로 있음)
   function connect() {
-    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    var tc = sessionStorage.getItem('tcode');
+    if (!tc || !/^\d{4}$/.test(tc)) return;
+    var me = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws?c=' + tc);
     ws.onopen = function () {
       var c = sessionStorage.getItem('tcode'), p = sessionStorage.getItem('tpin');
       if (c && p) { code = c; pin = p; send({ t: 'tjoin', code: c, pin: p }); }
@@ -32,7 +35,12 @@
       else if (m.t === 'err') { errMsg = m.m; if (/없는 방/.test(m.m)) { sessionStorage.removeItem('tcode'); T = null; } render(); }
       else if (m.t === 'closed') { sessionStorage.removeItem('tcode'); T = null; code = null; errMsg = '수업이 끝났어요.'; render(); }
     };
-    ws.onclose = function () { setTimeout(connect, 1000); };
+    ws.onclose = function () { if (ws === me) { ws = null; setTimeout(connect, 1000); } };
+  }
+  function reconnect() {
+    if (ws) { var old = ws; ws = null; try { old.close(); } catch (e) { } }
+    if (!/^\d{4}$/.test(sessionStorage.getItem('tcode') || '')) { sessionStorage.removeItem('tcode'); errMsg = '없는 방입니다.'; render(); return; }
+    connect();
   }
 
 
@@ -288,10 +296,10 @@
       fetch('/api/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: p }) })
         .then(function (r) { return r.json(); }).then(function (j) {
           if (!j.ok) { errMsg = '비밀번호가 맞지 않아요.'; render(); return; }
-          code = j.code; pin = p; sessionStorage.setItem('tcode', code); sessionStorage.setItem('tpin', pin); send({ t: 'tjoin', code: code, pin: pin });
+          code = j.code; pin = p; sessionStorage.setItem('tcode', code); sessionStorage.setItem('tpin', pin); reconnect();
         });
     },
-    rejoin: function () { var c = (drafts.rc || '').trim(), p = (drafts.pin || '').trim(); sessionStorage.setItem('tcode', c); sessionStorage.setItem('tpin', p); code = c; pin = p; send({ t: 'tjoin', code: c, pin: p }); },
+    rejoin: function () { var c = (drafts.rc || '').trim(), p = (drafts.pin || '').trim(); sessionStorage.setItem('tcode', c); sessionStorage.setItem('tpin', p); code = c; pin = p; reconnect(); },
     phase: function (v) { send({ t: 'phase', v: v }); },
     round: function (v) { send({ t: 'round', v: +v }); },
     openbet: function () { send({ t: 'openbet' }); },

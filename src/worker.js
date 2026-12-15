@@ -1,0 +1,63 @@
+// Cloudflare Worker — HTTP API 와 웹소켓 연결을 방(Durable Object)으로 넘김. 화면 파일은 Static Assets(public/)가 처리.
+import { renderSVG } from 'uqr';
+export { Room } from './room.js';
+
+const CODE = /^\d{4}$/;
+const MAX_PHOTO = 1.5 * 1024 * 1024;
+
+function json(o, status = 200) {
+  return new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+}
+function pinOk(env, pin) { return !!env.TEACHER_PIN && String(pin) === String(env.TEACHER_PIN); }
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const p = url.pathname;
+
+    if (p === '/ws') {
+      const c = url.searchParams.get('c') || '';
+      if (!CODE.test(c)) return new Response('bad code', { status: 400 });
+      if (request.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+      return env.ROOM.getByName(c).fetch(request);
+    }
+
+    if (p === '/api/create' && request.method === 'POST') {
+      let body = {};
+      try { body = await request.json(); } catch (e) { /* 빈 본문 */ }
+      if (!pinOk(env, body && body.pin)) return json({ ok: false }, 403);
+      for (let i = 0; i < 10; i++) {
+        const code = String(Math.floor(1000 + Math.random() * 9000));
+        if (await env.ROOM.getByName(code).create(code)) return json({ ok: true, code });
+      }
+      return json({ ok: false }, 503);
+    }
+
+    if (p === '/api/qr' && request.method === 'GET') {
+      try {
+        const svg = renderSVG(String(url.searchParams.get('u') || ''), { border: 1, whiteColor: '#ffffff', blackColor: '#1d2a24' });
+        return new Response(svg, { headers: { 'Content-Type': 'image/svg+xml' } });
+      } catch (e) { return new Response(null, { status: 400 }); }
+    }
+
+    if (p === '/api/photo' && request.method === 'POST') {
+      const code = url.searchParams.get('code') || '', sid = url.searchParams.get('sid') || '';
+      const len = Number(request.headers.get('Content-Length') || 0);
+      if (!CODE.test(code) || len > MAX_PHOTO) return json({ ok: false }, 400);
+      const buf = await request.arrayBuffer();
+      if (!buf.byteLength || buf.byteLength > MAX_PHOTO) return json({ ok: false }, 400);
+      const ok = await env.ROOM.getByName(code).putPhoto(sid, buf);
+      return ok ? json({ ok: true }) : json({ ok: false }, 400);
+    }
+
+    const ph = p.match(/^\/api\/photo\/(\d{4})\/(\d+)$/);
+    if (ph && request.method === 'GET') {
+      const bytes = await env.ROOM.getByName(ph[1]).getPhoto(Number(ph[2]));
+      if (!bytes) return new Response(null, { status: 404 });
+      return new Response(bytes, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' } });
+    }
+
+    if (p === '/teacher') return env.ASSETS.fetch(new Request(new URL('/teacher.html', url), request));
+    return env.ASSETS.fetch(request);
+  }
+};

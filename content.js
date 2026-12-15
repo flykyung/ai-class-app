@@ -1,6 +1,6 @@
 // 수업 내용 설정 파일 — 문제, 주제 카드, 질문 유형 등은 여기서 고치면 됨.
 // answer 는 틀린 문장의 번호(0부터 시작: 0=①, 1=②, 2=③, 3=④)
-module.exports = {
+export default {
   capacity: 4,
   startChips: 6,
   maxBet: 3,

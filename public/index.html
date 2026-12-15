@@ -20,11 +20,19 @@
   function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 
   // ---------- 연결 ----------
+  // 방 코드를 안 뒤에 /ws?c=코드 로 연결함 (방마다 서버가 따로 있음)
+  var want = null, pendingJoin = null;
   function connect() {
-    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    var c = want || localStorage.getItem('lastCode');
+    if (!c || !/^\d{4}$/.test(c)) { want = null; return; }
+    want = c;
+    var me = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws?c=' + c);
     ws.onopen = function () {
-      var c = localStorage.getItem('lastCode'), n = localStorage.getItem('lastName');
-      if (c && n && localStorage.getItem('sid-' + c)) send({ t: 'join', code: c, name: n, sid: localStorage.getItem('sid-' + c) });
+      if (pendingJoin) { send(pendingJoin); pendingJoin = null; }
+      else {
+        var c = localStorage.getItem('lastCode'), n = localStorage.getItem('lastName');
+        if (c && n && localStorage.getItem('sid-' + c)) send({ t: 'join', code: c, name: n, sid: localStorage.getItem('sid-' + c) });
+      }
       render();
     };
     ws.onmessage = function (ev) {
@@ -36,11 +44,19 @@
       } else if (m.t === 'state') { S = m.s; offset = S.now - Date.now(); errMsg = ''; checkReleases(); render(); }
       else if (m.t === 'err') {
         errMsg = m.m;
-        if (/없는 방/.test(m.m)) { S = null; localStorage.removeItem('lastCode'); }
+        if (/없는 방/.test(m.m)) { S = null; localStorage.removeItem('lastCode'); want = null; }
         render();
-      } else if (m.t === 'closed') { S = null; localStorage.removeItem('lastCode'); errMsg = '수업이 끝났어요. 수고했어요!'; render(); }
+      } else if (m.t === 'closed') { S = null; localStorage.removeItem('lastCode'); want = null; errMsg = '수업이 끝났어요. 수고했어요!'; render(); }
     };
-    ws.onclose = function () { setTimeout(connect, 1000); };
+    ws.onclose = function () { if (ws === me) { ws = null; setTimeout(connect, 1000); } };
+  }
+  function joinRoom(msg) {
+    var c = msg.code;
+    if (!/^\d{4}$/.test(c)) { errMsg = '없는 방이에요. 코드를 다시 확인해 주세요.'; render(); return; }
+    if (ws && ws.readyState === 1 && want === c) { send(msg); return; }
+    pendingJoin = msg; want = c;
+    if (ws) { var old = ws; ws = null; try { old.close(); } catch (e) { } }
+    connect();
   }
 
   // ---------- 그리기 ----------
@@ -371,7 +387,7 @@
       var c = (drafts.code != null ? drafts.code : new URLSearchParams(location.search).get('c') || '').trim();
       var n = (drafts.name != null ? drafts.name : localStorage.getItem('lastName') || '').trim();
       var old = localStorage.getItem('sid-' + c);
-      send({ t: 'join', code: c, name: n, sid: old || undefined });
+      joinRoom({ t: 'join', code: c, name: n, sid: old || undefined });
     },
     choose: function (v) { drafts['c' + S.bet.round] = +v; render(); },
     chips: function (v) { drafts['n' + S.bet.round] = +v; render(); },
