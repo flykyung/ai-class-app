@@ -199,7 +199,7 @@
 
   // --- 주제 카드 ---
   function cards() {
-    var h = '<h2 class="title">아래 8개 카드 중에 탐구하고 싶은 카드를 골라주세요.</h2>' +
+    var h = '<h2 class="title">아래 6개 카드 중에 탐구하고 싶은 카드를 골라주세요.</h2>' +
       '<p class="muted">같은 카드끼리 한 모둠이 됩니다.' + (S.locked ? ' (지금은 선택이 닫혀 있어요)' : '') + '</p><div class="board">';
     cfg.cards.forEach(function (c) {
       var st = S.cards.find(function (x) { return x.id === c.id; });

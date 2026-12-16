@@ -53,7 +53,8 @@ function betView(room, st) {
 }
 function qTypeOf(g, sid) {
   const i = g.members.indexOf(sid);
-  return C.qTypes[i % C.qTypes.length];
+  // 5명 모둠: 다섯 번째 학생은 D(근거 요구형)를 한 번 더 맡음
+  return C.qTypes[Math.min(i, C.qTypes.length - 1)];
 }
 function groupView(room, g) {
   const card = C.cards.find(c => c.id === g.id);

@@ -1,7 +1,7 @@
 // 수업 내용 설정 파일 — 문제, 주제 카드, 질문 유형 등은 여기서 고치면 됨.
 // answer 는 틀린 문장의 번호(0부터 시작: 0=①, 1=②, 2=③, 3=④)
 export default {
-  capacity: 4,
+  capacity: 5,
   startChips: 6,
   maxBet: 3,
 
@@ -56,11 +56,9 @@ export default {
     { id: 1, title: '일회용 컵 vs 다회용 컵', desc: '다회용이 정말 더 친환경일까?', topic: '다회용 컵' },
     { id: 2, title: '전기차', desc: '정말 환경에 도움이 될까?', topic: '전기차' },
     { id: 3, title: '에코백', desc: '몇 번 써야 비닐봉지보다 나을까?', topic: '에코백' },
-    { id: 4, title: 'AI 사용', desc: 'AI를 쓰면 정말 환경에 나쁠까?', topic: 'AI 사용' },
-    { id: 5, title: '종이 빨대', desc: '정말 친환경일까?', topic: '종이 빨대' },
-    { id: 6, title: '플라스틱 재활용', desc: '정말 환경에 도움이 될까?', topic: '플라스틱 재활용' },
-    { id: 7, title: '급식 채식의 날', desc: '늘리면 환경에 도움이 될까?', topic: '급식 채식의 날' },
-    { id: 8, title: '전자책 vs 종이책', desc: '어느 쪽이 환경에 나을까?', topic: '전자책' }
+    { id: 4, title: '종이 빨대', desc: '정말 친환경일까?', topic: '종이 빨대' },
+    { id: 5, title: '급식 채식의 날', desc: '늘리면 환경에 도움이 될까?', topic: '급식 채식의 날' },
+    { id: 6, title: '전자책 vs 종이책', desc: '어느 쪽이 환경에 나을까?', topic: '전자책' }
   ],
 
   // {topic} 은 모둠이 고른 카드의 topic 으로 바뀜
