@@ -8,6 +8,16 @@
 </head>
 <body class="teacher">
 <div id="app"></div>
+<div id="slides" class="slide-modal hide">
+  <div class="slide-bar">
+    <b>수업 슬라이드</b>
+    <span class="muted small">← → 키나 리모컨으로 넘겨요 · Esc 닫기</span>
+    <span class="timer" style="margin-left:auto;font-size:1.3rem"></span>
+    <button class="btn sm" data-a="slidesFull">전체 화면</button>
+    <button class="btn sm primary" data-a="slidesClose">닫고 수업 화면으로 (Esc)</button>
+  </div>
+  <iframe id="slides-frame" title="수업 슬라이드"></iframe>
+</div>
 <script>
 (function () {
   var CIRC = ['①', '②', '③', '④'];
@@ -90,7 +100,7 @@
     }).join('') + '<hr class="hr"><button class="btn sm danger" style="width:100%" data-a="close">수업 끝내기(데이터 삭제)</button></aside>';
     var online = T.students.filter(function (s) { return s.online; }).length;
     var head = '<div class="t-head"><h1>' + esc(ph.name) + '</h1><span class="code">방 코드 ' + T.code + '</span><span class="pill">접속 ' + online + ' / ' + T.students.length + '명</span>' +
-      '<span class="timer big-t" style="margin-left:auto"></span>' + timerCtl() + '</div>';
+      '<span class="timer big-t" style="margin-left:auto"></span>' + timerCtl() + '<button class="btn primary" data-a="slides" title="단축키 S">슬라이드 보기 (S)</button></div>';
     var body = '';
     switch (T.phase) {
       case 'lobby': body = lobby(); break;
@@ -281,6 +291,24 @@
     return h + '<p class="muted small">모둠 제안을 보고 비슷한 것은 한 문장으로 묶어서 위 칸에 직접 쓰고 확정하세요. 하트 투표는 선택이에요.</p>';
   }
 
+  // ---------- 슬라이드 모달 ----------
+  var sm = document.getElementById('slides'), sf = document.getElementById('slides-frame');
+  function slidesOpen() { return !sm.classList.contains('hide'); }
+  function openSlides() {
+    if (!sf.getAttribute('src')) sf.setAttribute('src', '/slides/index.html');
+    sm.classList.remove('hide'); document.body.style.overflow = 'hidden';
+    setTimeout(function () { try { sf.contentWindow.focus(); } catch (e) { } }, 50);
+  }
+  function closeSlides() {
+    sm.classList.add('hide'); document.body.style.overflow = '';
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () { });
+    window.focus();
+  }
+  // 슬라이드 안에 포커스가 있어도 Esc로 닫히게
+  sf.addEventListener('load', function () {
+    try { sf.contentDocument.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); closeSlides(); } }, true); } catch (e) { }
+  });
+
   // ---------- 행동 ----------
   var actions = {
     create: function () {
@@ -314,6 +342,9 @@
     addrule: function (v) { var it = T.items.find(function (i) { return i.id === v; }); if (!it) return; for (var q = 0; q < 5; q++) { var el = document.getElementById('f-fr' + q); if (el && !el.value.trim()) { drafts['fr' + q] = it.text; break; } } render(); },
     zoom: function (v) { zoom = +v; render(); },
     unzoom: function () { zoom = null; render(); },
+    slides: openSlides,
+    slidesClose: closeSlides,
+    slidesFull: function () { if (document.fullscreenElement) document.exitFullscreen(); else sm.requestFullscreen().catch(function () { }); setTimeout(function () { try { sf.contentWindow.focus(); } catch (e) { } }, 100); },
     close: function () { if (confirm('수업을 끝내고 모든 데이터(사진 포함)를 삭제해요. 계속할까요?')) send({ t: 'close' }); }
   };
   document.addEventListener('click', function (e) {
@@ -321,7 +352,11 @@
     var f = actions[b.dataset.a]; if (f) f(b.dataset.v);
   });
   document.addEventListener('input', function (e) { var d = e.target.dataset && e.target.dataset.d; if (d) drafts[d] = e.target.value; });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && zoom != null) { zoom = null; render(); } });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && slidesOpen()) { closeSlides(); return; }
+    if (e.key === 'Escape' && zoom != null) { zoom = null; render(); return; }
+    if (e.code === 'KeyS' && T && !typing() && !slidesOpen() && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openSlides(); }
+  });
 
   connect(); render();
 })();
