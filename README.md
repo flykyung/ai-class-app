@@ -4,6 +4,7 @@
 - 학생 화면: /?c=방코드 (QR로 접속)
 - 수업 내용(칩 베팅 문항, 주제 카드, 질문 유형)은 content.js에서 수정
 - 방은 12시간 뒤 자동 만료. 교사가 '수업 끝내기'를 누르면 사진까지 모두 삭제
+- 수업 슬라이드는 slides/deck.html (교사 화면에서 S키 또는 「슬라이드 보기」). 정답이 들어 있어 교사 PIN으로만 열림(/slides?pin=). 슬라이드를 고치면 이 파일을 바꿔 넣고 다시 배포
 
 ## Cloudflare 버전 (이 브랜치)
 Workers + Durable Objects. 방 1개가 Durable Object 1개이고, 방 정보와 사진을 Cloudflare 저장소에 저장하므로

@@ -1,5 +1,6 @@
 // Cloudflare Worker — HTTP API 와 웹소켓 연결을 방(Durable Object)으로 넘김. 화면 파일은 Static Assets(public/)가 처리.
 import { renderSVG } from 'uqr';
+import DECK from '../slides/deck.html';  // 수업 슬라이드(정답·교사 메모 포함). public/에 두지 않고 PIN 확인 뒤에만 보여 줌
 export { Room } from './room.js';
 
 const CODE = /^\d{4}$/;
@@ -55,6 +56,11 @@ export default {
       const bytes = await env.ROOM.getByName(ph[1]).getPhoto(Number(ph[2]));
       if (!bytes) return new Response(null, { status: 404 });
       return new Response(bytes, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' } });
+    }
+
+    if (p === '/slides' && request.method === 'GET') {
+      if (!pinOk(env, url.searchParams.get('pin') || '')) return new Response('교사 비밀번호가 필요해요.', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      return new Response(DECK, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
 
     if (p === '/teacher') return env.ASSETS.fetch(new Request(new URL('/teacher.html', url), request));

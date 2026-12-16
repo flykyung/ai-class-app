@@ -15,6 +15,12 @@ const server = http.createServer(app);
 app.use(express.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/teacher', (_q, s) => s.sendFile(path.join(__dirname, 'public', 'teacher.html')));
+// 수업 슬라이드: 정답·교사 메모가 들어 있어 교사 PIN이 맞을 때만 보여 줌
+app.get('/slides', (req, res) => {
+  if (String(req.query.pin || '') !== PIN) return res.status(403).send('교사 비밀번호가 필요해요.');
+  res.set('Cache-Control', 'no-store');
+  res.sendFile(path.join(__dirname, 'slides', 'deck.html'));
+});
 
 const rooms = new Map();
 
