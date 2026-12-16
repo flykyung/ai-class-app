@@ -41,9 +41,6 @@ export default {
     }
   ],
 
-  // 마지막 라운드(인덱스)에서만 한 줄 근거를 쓰고 하트 투표를 함
-  commentRound: 2,
-
   tags: [
     '원래 알던 사실이라서',
     '숫자나 이름이 이상해서',
@@ -75,6 +72,7 @@ export default {
   phases: [
     { key: 'lobby', name: '입장' },
     { key: 'bet', name: '칩 베팅' },
+    { key: 'criteria', name: '내 선택의 기준' },
     { key: 'cards', name: '주제 카드' },
     { key: 'compare', name: '질문 비교' },
     { key: 'gallery', name: '비교판 갤러리' },

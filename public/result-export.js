@@ -79,13 +79,12 @@
         typeOf[sid] = t.key + ' ' + t.name + (g.members.length === 3 && i === 2 ? ' + ' + cfg.qTypes[3].key + ' ' + cfg.qTypes[3].name : '');
       });
     });
-    var nR = room.bet.answers.length, comments = {};
-    room.items.forEach(function (it) { if (it.kind === 'comment') comments[it.owner] = it; });
+    var nR = room.bet.answers.length;
 
     // 학생
     var head = ['번호', '이름', '모둠', '질문 유형', '내 생각', '남은 칩'];
     for (var r = 0; r < nR; r++) head.push('라운드' + (r + 1) + ' 고른 문장', '라운드' + (r + 1) + ' 건 칩', '라운드' + (r + 1) + ' 결과', '라운드' + (r + 1) + ' 이유');
-    head.push('근거 한 줄');
+    head.push('내 선택의 기준');
     var stu = [head];
     room.students.forEach(function (st, i) {
       var row = [i + 1, nameOf[st.sid], st.groupId ? card(st.groupId) : '', typeOf[st.sid] || '', st.thought || '', st.chips];
@@ -94,7 +93,7 @@
         if (!a) { row.push('', '', '', ''); continue; }
         row.push(CIRC[a.choice] || '', a.chips, a.result ? (a.result.ok ? '맞힘 +' : '틀림 ') + a.result.delta : '공개 전', (a.tags || []).map(function (t) { return cfg.tags[t]; }).join(', '));
       }
-      var c = comments[st.sid]; row.push(c ? c.text + (c.hidden ? ' (교사가 숨김)' : '') : '');
+      row.push(st.criteria || '');
       stu.push(row);
     });
     var stuW = [6, 10, 26, 18, 40, 8]; for (r = 0; r < nR; r++) stuW.push(10, 8, 10, 22); stuW.push(36);
@@ -115,7 +114,7 @@
       e[1].forEach(function (f) { fb.push([card(e[0]), nameOf[f[0]] || '(나간 학생)', cfg.ratings[f[1].rating] || '', f[1].q || '']); });
     });
 
-    // 근거·수칙 글 (하트)
+    // 수칙 제안 글 (하트)
     var it = [['종류', '글', '쓴 사람', '하트', '교사가 숨김']];
     room.items.forEach(function (i) {
       it.push([i.kind === 'comment' ? '근거 한 줄' : '수칙 제안', i.text, i.kind === 'comment' ? (nameOf[i.owner] || '(나간 학생)') : card(i.owner), i.hearts.length, i.hidden ? '예' : '']);
@@ -132,7 +131,7 @@
       { name: '학생', rows: stu, widths: stuW },
       { name: '모둠', rows: gr, widths: [26, 24, 36, 36, 10, 36, 30, 36, 10, 36, 30, 30, 8, 20, 8] },
       { name: '발표 피드백', rows: fb, widths: [26, 12, 18, 40] },
-      { name: '근거·수칙 글', rows: it, widths: [12, 50, 26, 8, 10] },
+      { name: '수칙 제안', rows: it, widths: [12, 50, 26, 8, 10] },
       { name: '우리 반 수칙', rows: fr, widths: [8, 60] }
     ];
   }

@@ -12,7 +12,7 @@ function makeRoom(code) {
     code, created: Date.now(), phase: 'lobby', timerEnd: null, locked: false,
     students: new Map(), groups: new Map(),
     bet: { round: -1, status: 'idle', answers: [{}, {}, {}] },
-    items: new Map(), voting: { comment: false, rule: false },
+    items: new Map(), voting: { rule: false },
     present: { current: null, done: [], speaker: '' }, finalRules: [], fb: new Map()
   };
 }
@@ -39,12 +39,10 @@ function betView(room, st) {
   const b = room.bet, r = b.round;
   if (r < 0) return { round: -1, total: C.rounds.length };
   const R = C.rounds[r];
-  const v = { round: r, total: C.rounds.length, status: b.status, title: R.title, statements: b.status === 'story' ? [] : R.statements, commentRound: r === C.commentRound };
+  const v = { round: r, total: C.rounds.length, status: b.status, title: R.title, statements: b.status === 'story' ? [] : R.statements};
   if (st) {
     const m = b.answers[r][st.sid];
     if (m) v.mine = { choice: m.choice, chips: m.chips, tags: m.tags || [], result: m.result || null };
-    const it = room.items.get('c-' + st.sid);
-    if (it) v.myComment = it.text;
   }
   if (b.status === 'revealed') {
     v.answer = R.answer; v.explain = R.explain; v.top = leaderboard(room, 5); v.dist = distribution(room, r);
@@ -94,12 +92,11 @@ function base(room) {
 }
 function studentSnap(room, st) {
   const s = Object.assign({ role: 'student' }, base(room));
-  s.me = { name: st.name, chips: st.chips, thought: st.thought || '', groupId: st.groupId };
+  s.me = { name: st.name, chips: st.chips, thought: st.thought || '', criteria: st.criteria || '', groupId: st.groupId };
   s.bet = betView(room, st);
   s.cards = C.cards.map(c => { const g = room.groups.get(c.id); const n = g ? g.members.length : 0; return { id: c.id, n, full: n >= C.capacity }; });
   const g = st.groupId ? room.groups.get(st.groupId) : null;
   if (g) s.group = groupView(room, g);
-  if (room.voting.comment) s.comments = itemsFor(room, 'comment', st);
   if (room.voting.rule && g) s.rules = itemsFor(room, 'rule', st);
   const cur = room.present.current ? room.groups.get(room.present.current) : null;
   if (cur) {
@@ -112,13 +109,13 @@ function studentSnap(room, st) {
 }
 function teacherSnap(room) {
   const s = Object.assign({ role: 'teacher' }, base(room));
-  s.students = [...room.students.values()].map(st => ({ sid: st.sid, name: st.name, chips: st.chips, groupId: st.groupId, online: st.online, thought: st.thought || '' }));
+  s.students = [...room.students.values()].map(st => ({ sid: st.sid, name: st.name, chips: st.chips, groupId: st.groupId, online: st.online, thought: st.thought || '', criteria: st.criteria || '' }));
   s.groups = [...room.groups.values()].filter(g => g.members.length).map(g => Object.assign(groupView(room, g), { done: room.present.done.includes(g.id) }));
   const b = room.bet, r = b.round;
   s.bet = { round: r, status: b.status, total: C.rounds.length, answered: r >= 0 ? Object.keys(b.answers[r]).length : 0 };
   if (r >= 0) {
     const R = C.rounds[r];
-    Object.assign(s.bet, { title: R.title, statements: R.statements, answer: R.answer, explain: R.explain, commentRound: r === C.commentRound });
+    Object.assign(s.bet, { title: R.title, statements: R.statements, answer: R.answer, explain: R.explain });
     s.bet.top = leaderboard(room, 5);
     if (b.status === 'revealed') s.bet.dist = distribution(room, r);
   }
@@ -132,7 +129,7 @@ function teacherSnap(room) {
 // 상태가 바뀌면 Room 이 저장한 뒤 40ms 모아서 방송함
 function broadcast(room) { if (room._changed) room._changed(); }
 function cfgFor() {
-  return { cards: C.cards, qTypes: C.qTypes, tags: C.tags, verdicts: C.verdicts, ratings: C.ratings, capacity: C.capacity, maxBet: C.maxBet, phases: C.phases, rounds: C.rounds.length, commentRound: C.commentRound };
+  return { cards: C.cards, qTypes: C.qTypes, tags: C.tags, verdicts: C.verdicts, ratings: C.ratings, capacity: C.capacity, maxBet: C.maxBet, phases: C.phases, rounds: C.rounds.length };
 }
 
 // ---------- 동작 ----------
@@ -164,13 +161,11 @@ function studentAct(room, st, m) {
       a.tags = (m.tags || []).map(Number).filter(i => i >= 0 && i < C.tags.length).slice(0, 1);
       break;
     }
-    case 'comment': {
-      if (r !== C.commentRound || b.status !== 'revealed') return;
-      const text = clip(m.text, 60);
-      if (!text) { room.items.delete('c-' + st.sid); break; }
-      const it = room.items.get('c-' + st.sid);
-      if (it) { it.text = text; it.hidden = false; }
-      else room.items.set('c-' + st.sid, { id: 'c-' + st.sid, kind: 'comment', text, owner: st.sid, name: st.name, hearts: new Set() });
+    case 'criteria': { // 칩 베팅을 마친 뒤 "내 선택의 기준" (학생당 하나, 다시 올리면 덮어씀)
+      if (room.phase !== 'criteria') return;
+      const text = clip(m.text, 100);
+      if (!text) return;
+      st.criteria = text;
       break;
     }
     case 'heart': {
@@ -247,7 +242,6 @@ function teacherAct(room, m) {
       const r = Number(m.v); if (!(r >= 0 && r < C.rounds.length)) return;
       b.round = r; b.status = 'story'; b.answers[r] = {};
       for (const st of room.students.values()) if (st.chips <= 0) st.chips = 1; // 구제 칩
-      room.items.forEach((it, k) => { if (it.kind === 'comment' && r === C.commentRound) room.items.delete(k); });
       break;
     }
     case 'openbet': { if (b.round >= 0 && b.status === 'story') b.status = 'open'; break; }

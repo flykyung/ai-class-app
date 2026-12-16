@@ -142,6 +142,7 @@
     switch (T.phase) {
       case 'lobby': body = lobby(); break;
       case 'bet': body = bet(); break;
+      case 'criteria': body = criteria(); break;
       case 'cards': body = cards(); break;
       case 'compare': body = compare(); break;
       case 'gallery': body = gallery(); break;
@@ -198,18 +199,23 @@
     cfg.tags.forEach(function (t, i) { h += '<div class="bar"><span class="v" style="width:11em;color:var(--ink)">' + esc(t) + '</span><div class="track"><div class="fill" style="width:' + (d.tags[i] / tmax * 100) + '%"></div></div><span class="n" style="font-size:1rem">' + d.tags[i] + '</span></div>'; });
     h += '</div></div></div>';
     h += '<div class="panel" style="margin-top:14px"><div class="label">현재 순위 (상위 5명)</div>' + b.top.map(function (t, i) { return '<div class="rank"><span class="no">' + (i + 1) + '</span>' + esc(t.name) + '<span class="h">' + t.chips + '칩</span></div>'; }).join('') + '</div>';
-    if (b.commentRound) h += commentsBox();
     return h;
   }
-  function commentsBox() {
-    var list = T.items.filter(function (i) { return i.kind === 'comment'; }).sort(function (a, b) { return b.hearts - a.hearts; });
-    var h = '<div class="panel" style="margin-top:14px"><div class="row"><div class="label" style="margin:0">학생들의 근거 한 줄 (' + list.length + '개)</div>' +
-      '<button class="btn sm" style="margin-left:auto" data-a="voting" data-v="comment|' + (T.voting.comment ? 0 : 1) + '">' + (T.voting.comment ? '하트 투표 닫기' : '하트 투표 열기') + '</button></div>';
-    if (!list.length) h += '<p class="muted">아직 올라온 글이 없어요.</p>';
-    list.forEach(function (i, k) {
-      h += '<div class="rank"><span class="no">' + (k + 1) + '</span><span>' + esc(i.text) + ' <span class="muted small">' + esc(i.name) + '</span></span><span class="h">하트 ' + i.hearts + '</span><button class="btn sm danger" data-a="del" data-v="' + esc(i.id) + '">삭제</button></div>';
-    });
-    return h + '</div>';
+  // --- 내 선택의 기준: 접속한 학생 이름을 크게, 쓴 학생은 초록·안 쓴 학생은 회색 ---
+  var showCriteria = false;
+  function criteria() {
+    var list = T.students.filter(function (s) { return s.online || s.criteria; });
+    var h = '<div class="row" style="margin-bottom:14px"><span class="muted">학생이 칩 베팅에서 어떤 기준으로 골랐는지 쓰면 이름이 초록색으로 바뀌어요.</span>' +
+      '<button class="btn sm" style="margin-left:auto" data-a="toggleCriteria">' + (showCriteria ? '쓴 내용 숨기기' : '쓴 내용 보기') + '</button></div>';
+    h += '<div class="cr-names">' + (list.length ? list.map(function (s) {
+      return '<span class="cr-name' + (s.criteria ? ' on' : '') + '">' + esc(s.name) + '</span>';
+    }).join('') : '<span class="muted">아직 들어온 학생이 없어요</span>') + '</div>';
+    if (showCriteria) {
+      var w = T.students.filter(function (s) { return s.criteria; });
+      h += '<div class="panel" style="margin-top:16px"><div class="label">학생들이 쓴 선택의 기준</div>' +
+        (w.length ? w.map(function (s) { return '<div class="rank"><span style="min-width:5em;font-weight:700">' + esc(s.name) + '</span><span>' + esc(s.criteria) + '</span></div>'; }).join('') : '<p class="muted">아직 쓴 학생이 없어요.</p>') + '</div>';
+    }
+    return h;
   }
 
   // 학생이 쓴 "내 생각" 한 줄 (쓴 학생만 표시)
@@ -340,7 +346,7 @@
   var sm = document.getElementById('slides'), sf = document.getElementById('slides-frame');
   function slidesOpen() { return !sm.classList.contains('hide'); }
   // 수업 단계(또는 칩 베팅 라운드)가 바뀌면 다음에 슬라이드를 열 때 그 단계의 첫 장으로 감. 단계가 그대로면 보던 장 유지
-  var PHASE_SLIDE = { lobby: 0, bet: 4, cards: 9, compare: 11, gallery: 13, question: 14, verify: 16, make: 21, present: 25, wrap: 28 };
+  var PHASE_SLIDE = { lobby: 0, bet: 4, criteria: 8, cards: 10, compare: 12, gallery: 14, question: 15, verify: 17, make: 22, present: 26, wrap: 29 };
   var slideKey = null, slideGo = null, slidesPin = null;
   function syncSlideTarget() {
     if (!T) return;
@@ -388,6 +394,7 @@
     timer: function () { var m = parseFloat(drafts.min); if (m > 0) send({ t: 'timer', min: m }); },
     quick: function (v) { send({ t: 'timer', min: +v }); },
     timerOff: function () { send({ t: 'timer', min: 0 }); },
+    toggleCriteria: function () { showCriteria = !showCriteria; render(); },
     voting: function (v) { var p = v.split('|'); send({ t: 'voting', kind: p[0], v: p[1] === '1' }); },
     del: function (v) { send({ t: 'del', id: v }); },
     delfb: function (v) { var p = v.split('|'); send({ t: 'delfb', gid: +p[0], sid: p[1] }); },

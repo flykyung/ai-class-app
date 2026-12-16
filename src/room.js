@@ -6,7 +6,7 @@ import { C, uid, clip, makeRoom, studentSnap, teacherSnap, cfgFor, studentAct, t
 function toStore(room) {
   return {
     code: room.code, created: room.created, phase: room.phase, timerEnd: room.timerEnd, locked: room.locked,
-    students: [...room.students.values()].map(st => ({ sid: st.sid, name: st.name, chips: st.chips, groupId: st.groupId, thought: st.thought })),
+    students: [...room.students.values()].map(st => ({ sid: st.sid, name: st.name, chips: st.chips, groupId: st.groupId, thought: st.thought, criteria: st.criteria || '' })),
     groups: [...room.groups.values()].map(g => Object.assign({}, g, { photo: !!g.photo })),
     bet: room.bet,
     items: [...room.items.values()].map(it => Object.assign({}, it, { hearts: [...it.hearts] })),

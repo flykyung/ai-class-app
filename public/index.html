@@ -41,7 +41,7 @@
       else if (m.t === 'joined') {
         code = m.code; sid = m.sid; errMsg = '';
         localStorage.setItem('sid-' + m.code, m.sid); localStorage.setItem('lastCode', m.code); localStorage.setItem('lastName', m.name);
-      } else if (m.t === 'state') { S = m.s; offset = S.now - Date.now(); errMsg = ''; resetFbDraft(); checkReleases(); render(); paintThought(); checkRuleSent(); checkCommentSent(); }
+      } else if (m.t === 'state') { S = m.s; offset = S.now - Date.now(); errMsg = ''; resetFbDraft(); checkReleases(); render(); paintThought(); checkRuleSent(); checkCriteriaSent(); }
       else if (m.t === 'err') {
         errMsg = m.m;
         if (/없는 방/.test(m.m)) { S = null; localStorage.removeItem('lastCode'); want = null; }
@@ -123,6 +123,7 @@
     switch (S.phase) {
       case 'lobby': h += lobby(); break;
       case 'bet': h += bet(); break;
+      case 'criteria': h += criteria(); break;
       case 'cards': h += cards(); break;
       case 'compare': h += compare(); break;
       case 'gallery': h += gallery(); break;
@@ -176,19 +177,21 @@
       });
       h += '</div>';
     } else h += '<p class="muted" style="margin:12px 0">이번 라운드는 베팅하지 않았어요.</p>';
-    if (b.commentRound) {
-      var cv = drafts.comment != null ? drafts.comment : ''; // 근거가 서버에 올라가면 칸을 비움
-      h += '<div class="label" style="margin-top:16px">내 근거 한 줄 (선택)</div><input type="text" id="f-comment" maxlength="60" data-d="comment" placeholder="어떻게 알았는지 한 줄로 써 주세요" value="' + esc(cv) + '">' +
-        '<button class="btn" style="margin-top:8px" data-a="comment">근거 올리기</button>' +
-        (commentSent != null ? '<p class="muted small" style="margin:6px 0 0">보내는 중…</p>' : b.myComment ? '<p class="small" style="margin:6px 0 0;color:var(--acc);font-weight:700">올렸어요 ✓ ' + esc(b.myComment) + '</p>' : '');
-    }
-    if (S.comments) {
-      h += '<hr class="hr"><div class="label">좋은 근거에 하트 (최대 3개, 지금 ' + S.comments.used + '개)</div>' + heartList(S.comments.list, 'comment');
-    }
     h += '<hr class="hr"><div class="label">현재 순위</div><div class="lb panel">';
     b.top.forEach(function (t, i) { h += '<div><span>' + (i + 1) + '. ' + esc(t.name) + '</span><b>' + t.chips + '칩</b></div>'; });
     h += '</div>';
     return h;
+  }
+  // --- 내 선택의 기준 (칩 베팅 3라운드를 마친 뒤) ---
+  function criteria() {
+    var cv = drafts.criteria != null ? drafts.criteria : ''; // 서버에 올라가면 칸을 비움
+    var mine = S.me.criteria;
+    return '<div class="panel stack"><h2 class="title">내 선택의 기준</h2>' +
+      '<p class="muted">칩 베팅 세 라운드에서 나는 무엇을 보고 틀린 문장을 골랐나요? 내 기준을 짧게 써 주세요.</p>' +
+      '<input type="text" id="f-criteria" maxlength="100" data-d="criteria" enterkeyhint="done" placeholder="예: 숫자나 이름이 너무 구체적이면 의심했어요" value="' + esc(cv) + '">' +
+      '<button class="btn primary" style="width:100%" data-a="criteria">올리기</button>' +
+      (criteriaSent != null ? '<p class="muted small" style="margin:0">보내는 중…</p>' : mine ? '<p class="small" style="margin:0;color:var(--acc);font-weight:700">올렸어요 ✓ ' + esc(mine) + '</p>' : '') +
+      '</div>';
   }
   function heartList(list, kind) {
     if (!list.length) return '<p class="muted">아직 올라온 글이 없어요.</p>';
@@ -368,15 +371,14 @@
     lastHTML = ''; render();
   }
 
-  // 근거 올리기: 서버에 내 근거로 저장된 게 확인되면 입력칸을 비움
-  var commentSent = null;
-  function checkCommentSent() {
-    if (commentSent == null) return;
-    var b = S && S.bet;
-    if (!b || !b.commentRound || b.status !== 'revealed') { commentSent = null; return; } // 라운드가 넘어가 서버가 받지 않음
-    if (b.myComment !== commentSent) return;
-    commentSent = null; delete drafts.comment;
-    var el = document.getElementById('f-comment'); if (el) { el.value = ''; el.blur(); }
+  // 내 선택의 기준: 서버에 저장된 게 확인되면 입력칸을 비움
+  var criteriaSent = null;
+  function checkCriteriaSent() {
+    if (criteriaSent == null || !S || !S.me) return;
+    if (S.phase !== 'criteria') { criteriaSent = null; return; } // 단계가 넘어가 서버가 받지 않음
+    if (S.me.criteria !== criteriaSent) return;
+    criteriaSent = null; delete drafts.criteria;
+    var el = document.getElementById('f-criteria'); if (el) { el.value = ''; el.blur(); }
     lastHTML = ''; render();
   }
 
@@ -460,11 +462,11 @@
       var i = +v;
       send({ t: 'tags', tags: S.bet.mine.tags.indexOf(i) >= 0 ? [] : [i] });
     },
-    comment: function () {
-      var inp = document.getElementById('f-comment'), v = ((inp ? inp.value : drafts.comment) || '').trim();
-      if (!v || !S.bet) return;
-      if (S.bet.myComment && !confirm('이미 올린 근거가 있어요.\n\n지금 근거: ' + S.bet.myComment + '\n\n다시 올리면 기존 근거가 덮어씌워져요. 계속할까요?')) return;
-      commentSent = v.slice(0, 60); drafts.comment = v; send({ t: 'comment', text: v }); render();
+    criteria: function () {
+      var inp = document.getElementById('f-criteria'), v = ((inp ? inp.value : drafts.criteria) || '').trim();
+      if (!v || S.phase !== 'criteria') return;
+      if (S.me.criteria && !confirm('이미 올린 기준이 있어요.\n\n지금 기준: ' + S.me.criteria + '\n\n다시 올리면 기존 기준이 덮어씌워져요. 계속할까요?')) return;
+      criteriaSent = v.slice(0, 100); drafts.criteria = v; send({ t: 'criteria', text: v }); render();
     },
     heart: function (v) { send({ t: 'heart', id: v }); },
     pick: function (v) { send({ t: 'pick', id: +v }); },
@@ -496,6 +498,7 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target && e.target.id === 'f-thought') { e.preventDefault(); saveThoughtNow(); }
+    else if (e.key === 'Enter' && e.target && e.target.id === 'f-criteria') { e.preventDefault(); actions.criteria(); }
   });
   // 라운드가 바뀌면 이전 라운드 임시값은 키가 달라 자동으로 무시됨
 
