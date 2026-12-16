@@ -41,7 +41,7 @@
       else if (m.t === 'joined') {
         code = m.code; sid = m.sid; errMsg = '';
         localStorage.setItem('sid-' + m.code, m.sid); localStorage.setItem('lastCode', m.code); localStorage.setItem('lastName', m.name);
-      } else if (m.t === 'state') { S = m.s; offset = S.now - Date.now(); errMsg = ''; resetFbDraft(); checkReleases(); render(); }
+      } else if (m.t === 'state') { S = m.s; offset = S.now - Date.now(); errMsg = ''; resetFbDraft(); checkReleases(); render(); paintThought(); }
       else if (m.t === 'err') {
         errMsg = m.m;
         if (/없는 방/.test(m.m)) { S = null; localStorage.removeItem('lastCode'); want = null; }
@@ -213,11 +213,39 @@
     if (S.group) {
       var tv = drafts.thought != null ? drafts.thought : S.me.thought;
       h += '<div class="panel stack" style="margin-top:16px"><div class="label">우리 모둠: ' + esc(S.group.title) + '</div>' + members(S.group) +
-        '<div class="label">AI에게 검색하기 전에 내 생각을 한 줄로 쓰세요.</div><input type="text" id="f-thought" maxlength="120" data-d="thought" data-auto="thought" placeholder="예) 다회용 컵이 더 좋을 것 같아요" value="' + esc(tv) + '">' +
-        '<p class="muted small">자동으로 저장돼요.</p></div>';
+        '<div class="label">AI에게 검색하기 전에 내 생각을 한 줄로 쓰세요.</div>' +
+        '<div class="row" style="flex-wrap:nowrap"><input type="text" id="f-thought" style="flex:1;min-width:0" maxlength="120" enterkeyhint="done" data-d="thought" data-auto="thought" placeholder="예) 다회용 컵이 더 좋을 것 같아요" value="' + esc(tv) + '">' +
+        '<button class="btn primary" style="flex:none" data-a="thoughtOk">확인</button></div>' +
+        thoughtStatus() + '</div>';
     }
     return h;
   }
+  // 내 생각: 서버에 저장된 글이 지금 칸의 글과 같으면 "저장됨"
+  function thoughtState() {
+    if (!S || !S.me) return '';
+    var v = (drafts.thought != null ? drafts.thought : S.me.thought || '').trim();
+    if (!v) return '';
+    return (pending.thought || v !== (S.me.thought || '')) ? 'saving' : 'saved';
+  }
+  var TS = { saved: ['저장됨 ✓', 'color:var(--acc);font-weight:700'], saving: ['저장 중…', ''], '': ['확인을 누르면 저장돼요. 쓰는 동안에도 자동으로 저장돼요.', ''] };
+  function thoughtStatus() { var t = TS[thoughtState()]; return '<p class="muted small" id="thought-st" style="margin:0;' + t[1] + '">' + t[0] + '</p>'; }
+  // 글을 쓰는 중에는 화면을 다시 그리지 않으므로 표시만 따로 바꿈
+  function paintThought() {
+    var el = document.getElementById('thought-st'); if (!el) return;
+    var t = TS[thoughtState()];
+    if (el.textContent !== t[0]) { el.textContent = t[0]; el.setAttribute('style', 'margin:0;' + t[1]); }
+  }
+  function saveThoughtNow() {
+    var inp = document.getElementById('f-thought');
+    if (inp) inp.blur(); // 키보드 닫기 (조합 중인 한글도 이때 확정됨)
+    setTimeout(function () {
+      if (inp) drafts.thought = inp.value;
+      clearTimeout(timers.thought); delete pending.thought;
+      if (S && S.me) send({ t: 'thought', text: drafts.thought != null ? drafts.thought : (S.me.thought || '') });
+      paintThought();
+    }, 0);
+  }
+
   function members(g) {
     return g.members.map(function (m) { return '<div class="member"><span class="tp">' + m.type + '</span><span>' + esc(m.name) + '</span><span class="muted small" style="margin-left:auto">' + m.typeName + '</span></div>'; }).join('');
   }
@@ -414,6 +442,7 @@
       var p = S.present; if (!p) return;
       send({ t: 'fb', rating: drafts.fbr != null ? drafts.fbr : (p.mine ? p.mine.rating : null), q: drafts.fbq != null ? drafts.fbq : (p.mine ? p.mine.q : '') });
     },
+    thoughtOk: function () { saveThoughtNow(); },
     rule: function () { send({ t: 'rule', text: drafts.rule != null ? drafts.rule : (S.group ? S.group.rule : '') }); }
   };
   document.addEventListener('click', function (e) {
@@ -424,6 +453,10 @@
     var d = e.target.dataset && e.target.dataset.d; if (!d) return;
     drafts[d] = e.target.value;
     if (e.target.dataset.auto) autosave(e.target.dataset.auto, d);
+    if (d === 'thought') paintThought();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target && e.target.id === 'f-thought') { e.preventDefault(); saveThoughtNow(); }
   });
   // 라운드가 바뀌면 이전 라운드 임시값은 키가 달라 자동으로 무시됨
 
