@@ -20,6 +20,7 @@ Workers + Durable Objects. 방 1개가 Durable Object 1개이고, 방 정보와 
     npx wrangler secret put TEACHER_PIN           # 교사 PIN 입력(화면에 안 보임)
     npx wrangler deploy                           # 주소: https://ai-class-app-cf.<계정>.workers.dev
 
+- 자동 배포: Cloudflare Workers Builds가 이 브랜치(claude/read-and-start-ksbnkl)에 연결됨. 이 브랜치에 push하면 자동으로 `npx wrangler deploy`가 돌아감. main(Render판)은 클라우드플레어에 배포되지 않음
 - TEACHER_PIN을 설정하지 않으면 방 만들기와 교사 입장이 모두 거절됨(기본 PIN 없음)
 - 사진은 1장에 1.5MB까지(학생 화면이 1600px JPEG로 줄여서 보내므로 보통 0.5MB 이하)
 
