@@ -32,8 +32,9 @@ function distribution(room, r) {
     if (a.chips === C.maxBet) { d[a.choice].c3++; if (a.choice !== R.answer) c3wrong++; }
   }
   const tags = C.tags.map(() => 0);
-  for (const a of Object.values(room.bet.answers[r] || {})) (a.tags || []).forEach(i => { tags[i]++; });
-  return { d, total, c3wrong, tags };
+  let tagged = 0;
+  for (const a of Object.values(room.bet.answers[r] || {})) { (a.tags || []).forEach(i => { tags[i]++; }); if ((a.tags || []).length) tagged++; }
+  return { d, total, c3wrong, tags, tagged };
 }
 function betView(room, st) {
   const b = room.bet, r = b.round;

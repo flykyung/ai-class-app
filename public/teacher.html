@@ -194,27 +194,26 @@
       h += '<div class="bar' + (i === b.answer ? ' right' : '') + '"><span class="n">' + CIRC[i] + '</span><div class="track"><div class="fill" style="width:' + (x.count / max * 100) + '%"></div></div><span class="v">' + x.count + '명 · 칩 ' + x.chips + '</span></div>';
     });
     h += '</div><p style="margin:10px 0 0"><b>칩 3개를 걸고 틀린 학생: ' + d.c3wrong + '명</b></p></div>' +
-      '<div class="grow panel"><div class="label">어떻게 알았나요? (이유 탭)</div><div class="bars">';
+      '<div class="grow panel"><div class="label">라운드 ' + (b.round + 1) + ' 어떻게 알았나요? (이유를 고른 학생 ' + (d.tagged || 0) + ' / 베팅한 학생 ' + d.total + '명)</div><div class="bars">';
     var tmax = Math.max.apply(null, d.tags.concat([1]));
     cfg.tags.forEach(function (t, i) { h += '<div class="bar"><span class="v" style="width:11em;color:var(--ink)">' + esc(t) + '</span><div class="track"><div class="fill" style="width:' + (d.tags[i] / tmax * 100) + '%"></div></div><span class="n" style="font-size:1rem">' + d.tags[i] + '</span></div>'; });
     h += '</div></div></div>';
     h += '<div class="panel" style="margin-top:14px"><div class="label">현재 순위 (상위 5명)</div>' + b.top.map(function (t, i) { return '<div class="rank"><span class="no">' + (i + 1) + '</span>' + esc(t.name) + '<span class="h">' + t.chips + '칩</span></div>'; }).join('') + '</div>';
     return h;
   }
-  // --- 내 선택의 기준: 접속한 학생 이름을 크게, 쓴 학생은 초록·안 쓴 학생은 회색 ---
-  var showCriteria = false;
+  // --- 내 선택의 기준: 학생들이 올린 내용을 이름 없이 카드로 먼저 보여 줌. "학생 명단"을 누르면 쓴 학생(초록)·안 쓴 학생(회색)과 이름별 내용 ---
+  var showRoster = false;
   function criteria() {
-    var list = T.students.filter(function (s) { return s.online || s.criteria; });
-    var h = '<div class="row" style="margin-bottom:14px"><span class="muted">학생이 칩 베팅에서 어떤 기준으로 골랐는지 쓰면 이름이 초록색으로 바뀌어요.</span>' +
-      '<button class="btn sm" style="margin-left:auto" data-a="toggleCriteria">' + (showCriteria ? '쓴 내용 숨기기' : '쓴 내용 보기') + '</button></div>';
-    h += '<div class="cr-names">' + (list.length ? list.map(function (s) {
-      return '<span class="cr-name' + (s.criteria ? ' on' : '') + '">' + esc(s.name) + '</span>';
-    }).join('') : '<span class="muted">아직 들어온 학생이 없어요</span>') + '</div>';
-    if (showCriteria) {
-      var w = T.students.filter(function (s) { return s.criteria; });
-      h += '<div class="panel" style="margin-top:16px"><div class="label">학생들이 쓴 선택의 기준</div>' +
-        (w.length ? w.map(function (s) { return '<div class="rank"><span style="min-width:5em;font-weight:700">' + esc(s.name) + '</span><span>' + esc(s.criteria) + '</span></div>'; }).join('') : '<p class="muted">아직 쓴 학생이 없어요.</p>') + '</div>';
+    var w = T.students.filter(function (s) { return s.criteria; });
+    var h = '<div class="row" style="margin-bottom:14px"><span class="muted">학생들이 올린 선택의 기준이 바로 여기에 떠요 (이름은 보이지 않아요).</span>' +
+      '<button class="btn sm' + (showRoster ? ' primary' : '') + '" style="margin-left:auto" data-a="toggleRoster">' + (showRoster ? '명단 닫기' : '학생 명단') + '</button></div>';
+    if (showRoster) {
+      var list = T.students.filter(function (s) { return s.online || s.criteria; });
+      h += '<div class="panel" style="margin-bottom:16px"><div class="label">학생 명단 (초록 = 올림, 회색 = 아직)</div><div class="cr-roster">' + (list.length ? list.map(function (s) {
+        return '<div class="cr-row"><span class="cr-name' + (s.criteria ? ' on' : '') + '">' + esc(s.name) + '</span><span class="cr-text">' + (s.criteria ? esc(s.criteria) : '') + '</span></div>';
+      }).join('') : '<span class="muted">아직 들어온 학생이 없어요</span>') + '</div></div>';
     }
+    h += '<div class="cr-cards">' + (w.length ? w.map(function (s) { return '<div class="cr-card">' + esc(s.criteria) + '</div>'; }).join('') : '<p class="muted" style="font-size:1.3rem">아직 올라온 기준이 없어요.</p>') + '</div>';
     return h;
   }
 
@@ -394,7 +393,7 @@
     timer: function () { var m = parseFloat(drafts.min); if (m > 0) send({ t: 'timer', min: m }); },
     quick: function (v) { send({ t: 'timer', min: +v }); },
     timerOff: function () { send({ t: 'timer', min: 0 }); },
-    toggleCriteria: function () { showCriteria = !showCriteria; render(); },
+    toggleRoster: function () { showRoster = !showRoster; render(); },
     voting: function (v) { var p = v.split('|'); send({ t: 'voting', kind: p[0], v: p[1] === '1' }); },
     del: function (v) { send({ t: 'del', id: v }); },
     delfb: function (v) { var p = v.split('|'); send({ t: 'delfb', gid: +p[0], sid: p[1] }); },

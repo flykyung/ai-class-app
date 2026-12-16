@@ -160,23 +160,24 @@
       if (b.mine) h += '<p class="muted small" style="margin-top:8px">베팅했어요: ' + CIRC[b.mine.choice] + ' · 칩 ' + b.mine.chips + '개. 정답 공개 전까지 바꿀 수 있어요.</p>';
       return h;
     }
-    // 정답 공개 후
-    h += '<div class="stack">';
+    // 정답 공개 후: 내 결과와 "어떻게 알았나요?"를 문장 목록보다 먼저 보여 줌 (태블릿에서 스크롤 없이 보이게)
+    h += '<div class="panel" style="margin-top:4px"><b>정답 ' + CIRC[b.answer] + '</b><br>' + esc(b.explain) + '</div>';
+    if (b.mine) {
+      var r = b.mine.result, picked = b.mine.tags.length > 0;
+      h += '<p style="margin:12px 0"><span class="pill ' + (r && r.ok ? 'ok' : 'bad') + '">' + (r && r.ok ? '맞힘 +' + r.delta : '틀림 ' + (r ? r.delta : '')) + '칩</span> 지금 칩 ' + S.me.chips + '개</p>';
+      h += '<div class="panel" style="border-color:var(--acc)"><div class="label" style="margin-top:0">어떻게 알았나요? (또는 왜 속았나요?) 하나를 골라요.</div><div class="stack" style="margin-top:0">';
+      cfg.tags.forEach(function (t, i) {
+        var on = b.mine.tags.indexOf(i) >= 0;
+        h += '<button class="opt' + (on ? ' sel' : '') + '" data-a="tag" data-v="' + i + '"><b>' + (on ? '✓' : '') + '</b><span>' + esc(t) + '</span></button>';
+      });
+      h += '</div>' + (picked ? '<p class="small" style="margin:8px 0 0;color:var(--acc);font-weight:700">골랐어요 ✓</p>' : '') + '</div>';
+    } else h += '<p class="muted" style="margin:12px 0">이번 라운드는 베팅하지 않았어요.</p>';
+    h += '<div class="stack" style="margin-top:12px">';
     b.statements.forEach(function (t, i) {
       var cls = 'opt' + (i === b.answer ? ' right' : '') + (b.mine && b.mine.choice === i ? ' mine-mark' : '');
       h += '<div class="' + cls + '"><b>' + CIRC[i] + '</b><span>' + esc(t) + '</span></div>';
     });
-    h += '</div><div class="panel" style="margin-top:12px"><b>정답 ' + CIRC[b.answer] + '</b><br>' + esc(b.explain) + '</div>';
-    if (b.mine) {
-      var r = b.mine.result;
-      h += '<p style="margin:12px 0"><span class="pill ' + (r && r.ok ? 'ok' : 'bad') + '">' + (r && r.ok ? '맞힘 +' + r.delta : '틀림 ' + (r ? r.delta : '')) + '칩</span> 지금 칩 ' + S.me.chips + '개</p>';
-      h += '<div class="label">어떻게 알았나요? (또는 왜 속았나요?)</div><div class="stack" style="margin-top:0">';
-      cfg.tags.forEach(function (t, i) {
-        var on = b.mine.tags.indexOf(i) >= 0;
-        h += '<button class="opt' + (on ? ' sel' : '') + '" data-a="tag" data-v="' + i + '"><b></b><span>' + esc(t) + '</span></button>';
-      });
-      h += '</div>';
-    } else h += '<p class="muted" style="margin:12px 0">이번 라운드는 베팅하지 않았어요.</p>';
+    h += '</div>';
     h += '<hr class="hr"><div class="label">현재 순위</div><div class="lb panel">';
     b.top.forEach(function (t, i) { h += '<div><span>' + (i + 1) + '. ' + esc(t.name) + '</span><b>' + t.chips + '칩</b></div>'; });
     h += '</div>';
