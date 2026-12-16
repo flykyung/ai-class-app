@@ -303,7 +303,7 @@
   var sm = document.getElementById('slides'), sf = document.getElementById('slides-frame');
   function slidesOpen() { return !sm.classList.contains('hide'); }
   // 수업 단계(또는 칩 베팅 라운드)가 바뀌면 다음에 슬라이드를 열 때 그 단계의 첫 장으로 감. 단계가 그대로면 보던 장 유지
-  var PHASE_SLIDE = { lobby: 0, bet: 4, cards: 9, compare: 12, gallery: 14, question: 15, verify: 17, make: 22, present: 26, wrap: 29 };
+  var PHASE_SLIDE = { lobby: 0, bet: 4, cards: 9, compare: 11, gallery: 13, question: 14, verify: 16, make: 21, present: 25, wrap: 28 };
   var slideKey = null, slideGo = null, slidesPin = null;
   function syncSlideTarget() {
     if (!T) return;
