@@ -87,6 +87,8 @@ export class Room extends DurableObject {
     room._changed();
     return true;
   }
+  // 교사 결과 저장용: 방에 있는 학생 작성 데이터 전체 (사진 바이트는 /api/photo 로 따로 받음)
+  async exportData() { return this.room ? toStore(this.room) : null; }
   async getPhoto(gid) {
     const g = this.room && this.room.groups.get(Number(gid));
     if (!g || !g.photo) return null;

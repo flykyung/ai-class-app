@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>교사 화면 · 2026. 찾아가는 탐구력 강화캠프(과학, 환경)</title>
 <link rel="stylesheet" href="/style.css">
+<script src="/result-export.js"></script>
 </head>
 <body class="teacher">
 <div id="app"></div>
@@ -81,6 +82,31 @@
     if (fid) { var n = document.getElementById(fid); if (n) { n.focus(); try { n.setSelectionRange(ss, se); } catch (e) { } } }
     tick();
   }
+  // ---------- 결과 저장 ----------
+  var exporting = false;
+  async function saveResult(anon) {
+    exporting = true; lastHTML = ''; render();
+    try {
+      var res = await fetch('/api/export?code=' + encodeURIComponent(code) + '&pin=' + encodeURIComponent(pin), { cache: 'no-store' });
+      var j = await res.json();
+      if (!res.ok || !j.ok) throw new Error('export');
+      var photos = {};
+      if (!anon) {
+        for (var i = 0; i < j.room.groups.length; i++) {
+          var g = j.room.groups[i]; if (!g.photo || !g.members.length) continue;
+          var pr = await fetch('/api/photo/' + code + '/' + g.id, { cache: 'no-store' });
+          if (pr.ok) photos[g.id] = new Uint8Array(await pr.arrayBuffer());
+        }
+      }
+      var f = ResultExport.build(j.room, cfg, { anon: anon, photos: photos });
+      var url = URL.createObjectURL(new Blob(f.parts, { type: f.type }));
+      var a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      return true;
+    } catch (e) { return false; }
+    finally { exporting = false; lastHTML = ''; render(); }
+  }
+
   function photoAt(gid) { var g = T.groups.find(function (x) { return x.id === gid; }); return g ? g.photoAt : 0; }
   function tick() {
     var els = document.querySelectorAll('.timer');
@@ -105,7 +131,10 @@
     var ph = cfg.phases.find(function (p) { return p.key === T.phase; });
     var side = '<aside class="t-side"><h3>수업 순서</h3>' + cfg.phases.map(function (p, i) {
       return '<button class="step' + (p.key === T.phase ? ' on' : '') + '" data-a="phase" data-v="' + p.key + '"><i>' + (i + 1) + '</i>' + p.name + '</button>';
-    }).join('') + '<hr class="hr"><button class="btn sm danger" style="width:100%" data-a="close">수업 끝내기(데이터 삭제)</button></aside>';
+    }).join('') + '<hr class="hr"><div class="label" style="margin:0 0 6px">결과 저장 (엑셀)</div>' +
+      '<button class="btn sm" style="width:100%" data-a="exportAll"' + (exporting ? ' disabled' : '') + '>' + (exporting ? '저장하는 중…' : '이름 포함 저장 (사진 포함)') + '</button>' +
+      '<button class="btn sm" style="width:100%;margin-top:6px" data-a="exportAnon"' + (exporting ? ' disabled' : '') + '>이름 빼고 저장</button>' +
+      '<hr class="hr"><button class="btn sm danger" style="width:100%" data-a="close"' + (exporting ? ' disabled' : '') + '>수업 끝내기(데이터 삭제)</button></aside>';
     var online = T.students.filter(function (s) { return s.online; }).length;
     var head = '<div class="t-head"><h1>' + esc(ph.name) + '</h1><span class="code">방 코드 ' + T.code + '</span><span class="pill">접속 ' + online + ' / ' + T.students.length + '명</span>' +
       '<span class="timer big-t" style="margin-left:auto"></span>' + timerCtl() + '<button class="btn primary" data-a="slides" title="단축키 S">슬라이드 보기 (S)</button></div>';
@@ -376,7 +405,17 @@
     slides: openSlides,
     slidesClose: closeSlides,
     slidesFull: function () { if (document.fullscreenElement) document.exitFullscreen(); else sm.requestFullscreen().catch(function () { }); setTimeout(function () { try { sf.contentWindow.focus(); } catch (e) { } }, 100); },
-    close: function () { if (confirm('수업을 끝내고 모든 데이터(사진 포함)를 삭제해요. 계속할까요?')) send({ t: 'close' }); }
+    exportAll: function () { if (!exporting) saveResult(false).then(function (ok) { if (!ok) alert('결과를 저장하지 못했어요. 다시 눌러 주세요.'); }); },
+    exportAnon: function () { if (!exporting) saveResult(true).then(function (ok) { if (!ok) alert('결과를 저장하지 못했어요. 다시 눌러 주세요.'); }); },
+    // 끝내기 전에 결과 파일(이름 포함, 사진 포함)을 먼저 내려받음
+    close: function () {
+      if (exporting) return;
+      saveResult(false).then(function (ok) {
+        var msg = ok ? '결과 파일을 내려받았어요(다운로드 폴더).\n이제 수업을 끝내고 모든 데이터(사진 포함)를 삭제할까요?'
+          : '결과 파일을 내려받지 못했어요.\n그래도 수업을 끝내고 모든 데이터(사진 포함)를 삭제할까요?';
+        setTimeout(function () { if (confirm(msg)) send({ t: 'close' }); }, 300);
+      });
+    }
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-a]'); if (!b || b.disabled) return;

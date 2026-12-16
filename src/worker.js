@@ -58,6 +58,15 @@ export default {
       return new Response(bytes, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' } });
     }
 
+    // 결과 저장: 교사 PIN 이 맞을 때만 방 데이터 전체를 줌
+    if (p === '/api/export' && request.method === 'GET') {
+      const code = url.searchParams.get('code') || '';
+      if (!CODE.test(code) || !pinOk(env, url.searchParams.get('pin') || '')) return json({ ok: false }, 403);
+      const room = await env.ROOM.getByName(code).exportData();
+      if (!room) return json({ ok: false }, 404);
+      const r = json({ ok: true, room }); r.headers.set('Cache-Control', 'no-store'); return r;
+    }
+
     if (p === '/slides' && request.method === 'GET') {
       if (!pinOk(env, url.searchParams.get('pin') || '')) return new Response('교사 비밀번호가 필요해요.', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       return new Response(DECK, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });

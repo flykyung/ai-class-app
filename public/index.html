@@ -41,7 +41,7 @@
       else if (m.t === 'joined') {
         code = m.code; sid = m.sid; errMsg = '';
         localStorage.setItem('sid-' + m.code, m.sid); localStorage.setItem('lastCode', m.code); localStorage.setItem('lastName', m.name);
-      } else if (m.t === 'state') { S = m.s; offset = S.now - Date.now(); errMsg = ''; resetFbDraft(); checkReleases(); render(); paintThought(); }
+      } else if (m.t === 'state') { S = m.s; offset = S.now - Date.now(); errMsg = ''; resetFbDraft(); checkReleases(); render(); paintThought(); checkRuleSent(); }
       else if (m.t === 'err') {
         errMsg = m.m;
         if (/없는 방/.test(m.m)) { S = null; localStorage.removeItem('lastCode'); want = null; }
@@ -355,15 +355,25 @@
     return h;
   }
 
+  // 수칙 제안: 서버에 우리 모둠 수칙으로 저장된 게 확인되면 입력칸을 비움 (느린 와이파이에서 글이 사라지지 않게)
+  var ruleSent = null;
+  function checkRuleSent() {
+    if (ruleSent == null || !S || !S.group || S.group.rule !== ruleSent) return;
+    ruleSent = null; delete drafts.rule;
+    var el = document.getElementById('f-rule'); if (el) { el.value = ''; el.blur(); }
+    lastHTML = ''; render();
+  }
+
   function wrap() {
     var g = S.group;
-    var rv = drafts.rule != null ? drafts.rule : (g ? g.rule : '');
+    var rv = drafts.rule != null ? drafts.rule : ''; // 제안이 서버에 넘어가면 칸을 비움
     var h = '<div class="label">마무리</div><h2 class="title">오늘 AI 사용 과정 정리</h2>' +
       '<div class="panel stack"><div class="member"><span class="tp">1</span><span>내 생각을 먼저 써요</span></div><div class="member"><span class="tp">2</span><span>질문을 바꿔 물어봐요</span></div><div class="member"><span class="tp">3</span><span>의심되는 부분을 찾아요</span></div><div class="member"><span class="tp">4</span><span>출처를 직접 확인해요</span></div><div class="member"><span class="tp">5</span><span>결정은 내가 해요</span></div>' +
       '<p style="margin:6px 0 0"><b>AI는 도구일 뿐, 판단은 내가 해야 해요</b></p></div>' +
       '<h2 class="title" style="margin-top:24px">우리 반 AI 사용 수칙</h2>';
     if (S.finalRules && S.finalRules.length) h += '<div class="panel stack" style="border-color:var(--acc);background:var(--acc-soft)">' + S.finalRules.map(function (x, i) { return '<div style="font-size:1.15rem"><b>' + (i + 1) + '.</b> ' + esc(x) + '</div>'; }).join('') + '</div>';
-    if (g) h += '<div class="panel stack" style="margin-top:12px"><div class="label">우리 모둠이 제안하는 수칙을 한 줄로 써 주세요</div><input type="text" id="f-rule" maxlength="50" data-d="rule" value="' + esc(rv) + '"><button class="btn primary" data-a="rule">제안하기</button></div>';
+    if (g) h += '<div class="panel stack" style="margin-top:12px"><div class="label">우리 모둠이 제안하는 수칙을 한 줄로 써 주세요</div><input type="text" id="f-rule" maxlength="50" data-d="rule" value="' + esc(rv) + '"><button class="btn primary" data-a="rule">제안하기</button>' +
+      (ruleSent != null ? '<p class="muted small" style="margin:0">보내는 중…</p>' : g.rule ? '<p class="muted small" style="margin:0">제안했어요: ' + esc(g.rule) + '</p>' : '') + '</div>';
     if (S.rules) h += '<hr class="hr"><div class="label">마음에 드는 수칙에 하트 (최대 3개, 지금 ' + S.rules.used + '개)</div>' + heartList(S.rules.list, 'rule');
     return h;
   }
@@ -443,7 +453,11 @@
       send({ t: 'fb', rating: drafts.fbr != null ? drafts.fbr : (p.mine ? p.mine.rating : null), q: drafts.fbq != null ? drafts.fbq : (p.mine ? p.mine.q : '') });
     },
     thoughtOk: function () { saveThoughtNow(); },
-    rule: function () { send({ t: 'rule', text: drafts.rule != null ? drafts.rule : (S.group ? S.group.rule : '') }); }
+    rule: function () {
+      var inp = document.getElementById('f-rule'), v = ((inp ? inp.value : drafts.rule) || '').trim();
+      if (!v || !S.group) return;
+      ruleSent = v.slice(0, 50); drafts.rule = v; send({ t: 'rule', text: v }); render();
+    }
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
