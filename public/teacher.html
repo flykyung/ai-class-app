@@ -72,7 +72,7 @@
   });
   function render() {
     var html = T ? shell() : login();
-    if (zoom != null && T) html += '<div class="overlay" data-a="unzoom"><img src="/api/photo/' + code + '/' + zoom + '?t=' + photoAt(zoom) + '"></div>';
+    if (zoom != null && T) html += '<div class="overlay" data-a="unzoom"><img src="/api/photo/' + code + '/' + zoom + '?t=' + photoAt(zoom) + '" alt="비교판 사진"><button class="ov-close" data-a="unzoom">닫기 ✕</button></div>';
     if (html === lastHTML) return;
     var vk = viewKey();
     if (typing() && vk === lastKey) return;
