@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>수업 슬라이드 (임시)</title>
+<style>
+  html,body{margin:0;height:100%;background:#111;font-family:'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif}
+  .s{display:none;position:absolute;inset:0;margin:auto;width:min(100vw,177.78vh);height:min(56.25vw,100vh);background:#fff;color:#1d2a24;box-sizing:border-box;padding:6% 8%;flex-direction:column;justify-content:center}
+  .s.on{display:flex}
+  h1{font-size:4.5vmin;margin:0 0 2vmin} p{font-size:2.6vmin;color:#66716b}
+  .n{position:fixed;right:14px;bottom:10px;color:#888;font-size:14px}
+</style>
+</head>
+<body>
+<!-- 임시 슬라이드: 실제 수업 PPT(HTML)로 이 파일을 바꿔 넣어요 -->
+<section class="s"><h1>임시 슬라이드 1</h1><p>실제 수업 PPT로 바꿔 넣을 자리예요.</p></section>
+<section class="s"><h1>임시 슬라이드 2</h1><p>← → 키, Page Up/Down, 스페이스, 발표 리모컨으로 넘겨요.</p></section>
+<section class="s"><h1>임시 슬라이드 3</h1><p>Esc로 닫았다가 다시 열면 이 장에서 이어져요.</p></section>
+<div class="n" id="n"></div>
+<script>
+  var S = document.querySelectorAll('.s'), i = 0;
+  function go(k) { i = Math.max(0, Math.min(S.length - 1, k)); S.forEach(function (s, j) { s.classList.toggle('on', j === i); }); document.getElementById('n').textContent = (i + 1) + ' / ' + S.length; }
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); go(i + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') go(0); else if (e.key === 'End') go(S.length - 1);
+  });
+  document.addEventListener('click', function (e) { go(e.clientX > innerWidth / 3 ? i + 1 : i - 1); });
+  go(0);
+</script>
+</body>
+</html>
