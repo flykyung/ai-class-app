@@ -217,6 +217,7 @@ function studentAct(room, st, m) {
     }
     case 'rule': {
       const g = st.groupId && room.groups.get(st.groupId); if (!g) return;
+      if (room.voting.rule && g.rule) return; // 투표 중에는 이미 낸 제안을 고치거나 지울 수 없음 (새 제안은 받음)
       const text = clip(m.text, 50); g.rule = text;
       const id = 'r-' + g.id;
       if (!text) { room.items.delete(id); break; }

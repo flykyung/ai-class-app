@@ -358,7 +358,10 @@
   // 수칙 제안: 서버에 우리 모둠 수칙으로 저장된 게 확인되면 입력칸을 비움 (느린 와이파이에서 글이 사라지지 않게)
   var ruleSent = null;
   function checkRuleSent() {
-    if (ruleSent == null || !S || !S.group || S.group.rule !== ruleSent) return;
+    if (ruleSent == null || !S || !S.group) return;
+    // 보내는 사이에 투표가 시작돼 서버가 받지 않은 경우: 쓴 글은 칸에 남겨 둠
+    if (S.group.rule && S.group.rule !== ruleSent && S.voting && S.voting.rule) { ruleSent = null; lastHTML = ''; render(); return; }
+    if (S.group.rule !== ruleSent) return;
     ruleSent = null; delete drafts.rule;
     var el = document.getElementById('f-rule'); if (el) { el.value = ''; el.blur(); }
     lastHTML = ''; render();
@@ -372,7 +375,9 @@
       '<p style="margin:6px 0 0"><b>AI는 도구일 뿐, 판단은 내가 해야 해요</b></p></div>' +
       '<h2 class="title" style="margin-top:24px">우리 반 AI 사용 수칙</h2>';
     if (S.finalRules && S.finalRules.length) h += '<div class="panel stack" style="border-color:var(--acc);background:var(--acc-soft)">' + S.finalRules.map(function (x, i) { return '<div style="font-size:1.15rem"><b>' + (i + 1) + '.</b> ' + esc(x) + '</div>'; }).join('') + '</div>';
-    if (g) h += '<div class="panel stack" style="margin-top:12px"><div class="label">우리 모둠이 제안하는 수칙을 한 줄로 써 주세요</div><input type="text" id="f-rule" maxlength="50" data-d="rule" value="' + esc(rv) + '"><button class="btn primary" data-a="rule">제안하기</button>' +
+    var ruleLocked = !!(g && g.rule && S.voting && S.voting.rule); // 투표 중에는 이미 낸 제안을 고칠 수 없음
+    if (g) h += '<div class="panel stack" style="margin-top:12px"><div class="label">우리 모둠이 제안하는 수칙을 한 줄로 써 주세요</div><input type="text" id="f-rule" maxlength="50" data-d="rule" value="' + esc(ruleLocked ? '' : rv) + '"' + (ruleLocked ? ' disabled' : '') + '><button class="btn primary" data-a="rule"' + (ruleLocked ? ' disabled' : '') + '>제안하기</button>' +
+      (ruleLocked ? '<p class="small" style="margin:0;color:var(--warn)">투표 중에는 제안을 고칠 수 없어요.</p>' : '') +
       (ruleSent != null ? '<p class="muted small" style="margin:0">보내는 중…</p>' : g.rule ? '<p class="muted small" style="margin:0">제안했어요: ' + esc(g.rule) + '</p>' : '') + '</div>';
     if (S.rules) h += '<hr class="hr"><div class="label">마음에 드는 수칙에 하트 (최대 3개, 지금 ' + S.rules.used + '개)</div>' + heartList(S.rules.list, 'rule');
     return h;
@@ -456,6 +461,8 @@
     rule: function () {
       var inp = document.getElementById('f-rule'), v = ((inp ? inp.value : drafts.rule) || '').trim();
       if (!v || !S.group) return;
+      if (S.group.rule && S.voting && S.voting.rule) return;
+      if (S.group.rule && !confirm('우리 모둠이 이미 낸 제안이 있어요.\n\n지금 제안: ' + S.group.rule + '\n\n다시 내면 기존 제안이 덮어씌워져요. 계속할까요?')) return;
       ruleSent = v.slice(0, 50); drafts.rule = v; send({ t: 'rule', text: v }); render();
     }
   };
