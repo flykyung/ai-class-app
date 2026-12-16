@@ -11,12 +11,12 @@
 <div id="slides" class="slide-modal hide">
   <div class="slide-bar">
     <b>수업 슬라이드</b>
-    <span class="muted small">← → 키나 리모컨으로 넘겨요 · Esc 닫기</span>
+    <span class="muted small">← → 키나 리모컨으로 넘겨요 · N 교사 메모 · Esc 닫기</span>
     <span class="timer" style="margin-left:auto;font-size:1.3rem"></span>
     <button class="btn sm" data-a="slidesFull">전체 화면</button>
     <button class="btn sm primary" data-a="slidesClose">닫고 수업 화면으로 (Esc)</button>
   </div>
-  <iframe id="slides-frame" title="수업 슬라이드"></iframe>
+  <iframe id="slides-frame" title="수업 슬라이드" allow="fullscreen" allowfullscreen></iframe>
 </div>
 <script>
 (function () {
@@ -38,7 +38,7 @@
       var m = JSON.parse(ev.data);
       if (m.t === 'cfg') cfg = m.c;
       else if (m.t === 'tjoined') { code = m.code; errMsg = ''; }
-      else if (m.t === 'state') { T = m.s; offset = T.now - Date.now(); render(); }
+      else if (m.t === 'state') { T = m.s; offset = T.now - Date.now(); syncSlideTarget(); render(); }
       else if (m.t === 'err') { errMsg = m.m; if (/없는 방/.test(m.m)) { sessionStorage.removeItem('tcode'); T = null; } render(); }
       else if (m.t === 'closed') { sessionStorage.removeItem('tcode'); T = null; code = null; errMsg = '수업이 끝났어요.'; render(); }
     };
@@ -294,8 +294,22 @@
   // ---------- 슬라이드 모달 ----------
   var sm = document.getElementById('slides'), sf = document.getElementById('slides-frame');
   function slidesOpen() { return !sm.classList.contains('hide'); }
+  // 수업 단계(또는 칩 베팅 라운드)가 바뀌면 다음에 슬라이드를 열 때 그 단계의 첫 장으로 감. 단계가 그대로면 보던 장 유지
+  var PHASE_SLIDE = { lobby: 0, bet: 4, cards: 9, compare: 12, gallery: 14, question: 15, verify: 17, make: 22, present: 26, wrap: 29 };
+  var slideKey = null, slideGo = null, slidesPin = null;
+  function syncSlideTarget() {
+    if (!T) return;
+    var r = T.phase === 'bet' && T.bet ? T.bet.round : -1, k = T.phase + '|' + r;
+    if (k === slideKey) return;
+    slideKey = k; slideGo = r >= 0 ? 5 + r : PHASE_SLIDE[T.phase];
+  }
+  function applySlide() {
+    if (slideGo == null) return;
+    try { if (sf.contentWindow.__go) { sf.contentWindow.__go(slideGo); slideGo = null; } } catch (e) { }
+  }
   function openSlides() {
-    if (!sf.getAttribute('src')) sf.setAttribute('src', '/slides/index.html');
+    if (!sf.getAttribute('src') || slidesPin !== pin) { slidesPin = pin; sf.setAttribute('src', '/slides?pin=' + encodeURIComponent(pin || '')); }
+    else applySlide();
     sm.classList.remove('hide'); document.body.style.overflow = 'hidden';
     setTimeout(function () { try { sf.contentWindow.focus(); } catch (e) { } }, 50);
   }
@@ -307,6 +321,7 @@
   // 슬라이드 안에 포커스가 있어도 Esc로 닫히게
   sf.addEventListener('load', function () {
     try { sf.contentDocument.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); closeSlides(); } }, true); } catch (e) { }
+    applySlide(); try { sf.contentWindow.focus(); } catch (e) { }
   });
 
   // ---------- 행동 ----------
